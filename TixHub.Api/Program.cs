@@ -10,8 +10,7 @@ namespace TixHub.Api
 
             builder.Services.AddOpenApi();
             builder.Services.AddHealthChecks();
-            builder.Services.AddIdentityModule();
-
+            builder.Services.AddIdentityModule(builder.Configuration);
             var app = builder.Build();
 
             if (app.Environment.IsDevelopment())

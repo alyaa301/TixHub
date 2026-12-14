@@ -1,28 +1,33 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using Microsoft.AspNetCore.Builder;
+﻿using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using TixHub.Modules.Identity.Infrastructure;
 
-namespace TixHub.Modules.Identity
+namespace TixHub.Modules.Identity;
+
+public static class IdentityModule
 {
-    
-
-    public static class IdentityModule
+    public static IServiceCollection AddIdentityModule(
+        this IServiceCollection services,
+        IConfiguration configuration)
     {
-        public static IServiceCollection AddIdentityModule(this IServiceCollection services)
-        {
-            return services;
-        }
+        var connectionString = configuration.GetConnectionString("TixHub");
 
-        public static IEndpointRouteBuilder MapIdentityModule(this IEndpointRouteBuilder app)
-        {
-            var group = app.MapGroup("/api/identity");
+        services.AddDbContext<IdentityDbContext>(options =>
+            options.UseSqlServer(connectionString, sql =>
+                sql.MigrationsHistoryTable("__EFMigrationsHistory", IdentityDbContext.Schema)));
 
-            group.MapGet("/ping", () => "Identity module is alive");
+        return services;
+    }
 
-            return app;
-        }
+    public static IEndpointRouteBuilder MapIdentityModule(this IEndpointRouteBuilder app)
+    {
+        var group = app.MapGroup("/api/identity");
+
+        group.MapGet("/ping", () => "Identity module is alive");
+
+        return app;
     }
 }
