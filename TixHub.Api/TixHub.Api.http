@@ -1,6 +1,28 @@
 @TixHub.Api_HostAddress = http://localhost:5090
+### US-1.1 Register - success
+POST {{TixHub.Api_HostAddress}}/api/identity/register
+Content-Type: application/json
 
-GET {{TixHub.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+{
+  "email": "alyaa@test.com",
+  "password": "Secret123!"
+}
 
+### US-1.1 Register - same email again (expect 409)
+POST {{TixHub.Api_HostAddress}}/api/identity/register
+Content-Type: application/json
+
+{
+  "email": "ALYAA@test.com",
+  "password": "Secret123!"
+}
+
+### US-1.1 Register - invalid data (expect 400)
+POST {{TixHub.Api_HostAddress}}/api/identity/register
+Content-Type: application/json
+
+{
+  "email": "not-an-email",
+  "password": "123"
+}
 ###

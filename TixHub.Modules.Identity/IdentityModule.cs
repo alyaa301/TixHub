@@ -4,7 +4,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TixHub.Modules.Identity.Infrastructure;
-
+using Microsoft.AspNetCore.Identity;
+using TixHub.Modules.Identity.Domain;
+using TixHub.Modules.Identity.Features.Register;
 namespace TixHub.Modules.Identity;
 
 public static class IdentityModule
@@ -19,6 +21,7 @@ public static class IdentityModule
             options.UseSqlServer(connectionString, sql =>
                 sql.MigrationsHistoryTable("__EFMigrationsHistory", IdentityDbContext.Schema)));
 
+        services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
         return services;
     }
 
@@ -27,7 +30,7 @@ public static class IdentityModule
         var group = app.MapGroup("/api/identity");
 
         group.MapGet("/ping", () => "Identity module is alive");
-
+        RegisterUser.MapEndpoint(group);
         return app;
     }
 }
