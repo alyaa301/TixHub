@@ -1,4 +1,5 @@
 
+using TixHub.Modules.Identity;
 namespace TixHub.Api
 {
     public class Program
@@ -9,6 +10,7 @@ namespace TixHub.Api
 
             builder.Services.AddOpenApi();
             builder.Services.AddHealthChecks();
+            builder.Services.AddIdentityModule();
 
             var app = builder.Build();
 
@@ -18,6 +20,7 @@ namespace TixHub.Api
             }
 
             app.MapHealthChecks("/health");
+            app.MapIdentityModule();
 
             app.Run();
         }
