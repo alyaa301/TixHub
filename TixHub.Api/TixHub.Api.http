@@ -25,4 +25,21 @@ Content-Type: application/json
   "email": "not-an-email",
   "password": "123"
 }
+### US-1.1 Login - success (copy the accessToken)
+POST {{TixHub.Api_HostAddress}}/api/identity/login
+Content-Type: application/json
+
+{
+  "email": "alyaa@test.com",
+  "password": "Secret123!"
+}
+
+### US-1.1 Login - wrong password (expect 401)
+POST {{TixHub.Api_HostAddress}}/api/identity/login
+Content-Type: application/json
+
+{
+  "email": "alyaa@test.com",
+  "password": "WrongPassword"
+}
 ###
