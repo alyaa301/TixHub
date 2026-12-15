@@ -266,3 +266,60 @@ Content-Type: application/json
   "startsAt": "2027-03-01T20:00:00+02:00",
   "endsAt": "2027-03-01T23:00:00+02:00"
 }
+### 29) Ticket categories covering 15 of 20 seats  (expect 200, uncoveredSeats = 5)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}/ticket-categories
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "categories": [
+    { "name": "VIP", "price": 1500, "covers": [ { "section": "A" } ] },
+    { "name": "Regular", "price": 499.99, "covers": [ { "section": "B", "row": "1" } ] }
+  ]
+}
+
+### 30) Ticket categories covering all seats  (expect 200, uncoveredSeats = 0)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}/ticket-categories
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "categories": [
+    { "name": "VIP", "price": 1500, "covers": [ { "section": "A" } ] },
+    { "name": "Regular", "price": 500, "covers": [ { "section": "B" } ] }
+  ]
+}
+
+### 31) A seat in two categories  (expect 400, names seat A-1-1)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}/ticket-categories
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "categories": [
+    { "name": "VIP", "price": 1500, "covers": [ { "section": "A" } ] },
+    { "name": "Front", "price": 900, "covers": [ { "section": "A", "row": "1" } ] }
+  ]
+}
+
+### 32) Price with three decimals  (expect 400)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}/ticket-categories
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "categories": [
+    { "name": "VIP", "price": 10.555, "covers": [ { "section": "A" } ] }
+  ]
+}
+
+### 33) Other organizer defines categories  (expect 403)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}/ticket-categories
+Authorization: Bearer {{otherOrganizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "categories": [
+    { "name": "VIP", "price": 1, "covers": [ { "section": "A" } ] }
+  ]
+}

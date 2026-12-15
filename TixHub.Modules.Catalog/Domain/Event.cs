@@ -15,7 +15,8 @@ internal sealed class Event
     public DateTime EndsAtUtc { get; private set; }
     public EventStatus Status { get; private set; }
     public DateTime CreatedAtUtc { get; private set; }
-
+    private readonly List<TicketCategory> _ticketCategories = [];
+    public IReadOnlyList<TicketCategory> TicketCategories => _ticketCategories;
     private Event() { }
 
     public static Event Create(
@@ -66,6 +67,86 @@ internal sealed class Event
             EndsAtUtc = endsAtUtc,
             Status = EventStatus.Draft,
             CreatedAtUtc = nowUtc
+
+
         };
+    }
+    public void DefineTicketCategories(Venue venue, IReadOnlyList<TicketCategoryInput> categories)
+    {
+        if (venue.Id != VenueId)
+        {
+            throw new ArgumentException("The venue does not belong to this event.", nameof(venue));
+        }
+
+        if (Status is not (EventStatus.Draft or EventStatus.Published))
+        {
+            throw new DomainException($"Prices and seat assignment cannot change while the event is {Status}.");
+        }
+
+        if (categories.Count == 0)
+        {
+            throw new DomainException("The event needs at least one ticket category.");
+        }
+
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var categoryOfSeat = new Dictionary<Guid, string>();
+        var newCategories = new List<TicketCategory>();
+
+        foreach (var input in categories)
+        {
+            if (string.IsNullOrWhiteSpace(input.Name))
+            {
+                throw new DomainException("Every ticket category needs a name.");
+            }
+
+            var name = input.Name.Trim();
+
+            if (!names.Add(name))
+            {
+                throw new DomainException($"Ticket category '{name}' is defined more than once.");
+            }
+
+            if (input.Price <= 0 || decimal.Round(input.Price, 2) != input.Price)
+            {
+                throw new DomainException($"The price of '{name}' must be greater than zero with at most two decimal places.");
+            }
+
+            if (input.Covers.Count == 0)
+            {
+                throw new DomainException($"Ticket category '{name}' must cover at least one seat.");
+            }
+
+            var seatIds = new List<Guid>();
+
+            foreach (var cover in input.Covers)
+            {
+                var section = cover.Section?.Trim();
+                var row = cover.Row?.Trim();
+
+                var matches = venue.Seats
+                    .Where(s => s.Section == section && (row == null || s.Row == row))
+                    .ToList();
+
+                if (matches.Count == 0)
+                {
+                    throw new DomainException($"No seats in the venue match section '{section}'{(row == null ? "" : $" row '{row}'")}.");
+                }
+
+                foreach (var seat in matches)
+                {
+                    if (!categoryOfSeat.TryAdd(seat.Id, name))
+                    {
+                        throw new DomainException($"Seat {seat.Location} is covered more than once ('{categoryOfSeat[seat.Id]}' and '{name}').");
+                    }
+
+                    seatIds.Add(seat.Id);
+                }
+            }
+
+            newCategories.Add(new TicketCategory(name, input.Price, seatIds));
+        }
+
+        _ticketCategories.Clear();
+        _ticketCategories.AddRange(newCategories);
     }
 }

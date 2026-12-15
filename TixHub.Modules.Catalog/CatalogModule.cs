@@ -5,6 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TixHub.Modules.Catalog.Features.CreateEvent;
 using TixHub.Modules.Catalog.Features.CreateVenue;
+using TixHub.Modules.Catalog.Features.DefineTicketCategories;
 using TixHub.Modules.Catalog.Features.DefineVenueLayout;
 using TixHub.Modules.Catalog.Features.GetVenue;
 using TixHub.Modules.Catalog.Infrastructure;
@@ -35,6 +36,7 @@ public static class CatalogModule
         GetVenue.MapEndpoint(group);
         DefineVenueLayout.MapEndpoint(group);
         CreateEvent.MapEndpoint(group);
+        DefineTicketCategories.MapEndpoint(group);
         return app;
     }
 

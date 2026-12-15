@@ -54,6 +54,22 @@ internal sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> option
                 .WithMany()
                 .HasForeignKey(e => e.VenueId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            @event.HasMany(e => e.TicketCategories)
+                .WithOne()
+                .HasForeignKey("EventId")
+                .IsRequired()
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<TicketCategory>(category =>
+        {
+            category.ToTable("TicketCategories");
+            category.HasKey(c => c.Id);
+            category.Property(c => c.Id).ValueGeneratedNever();
+            category.Property(c => c.Name).HasMaxLength(100);
+            category.Property(c => c.Price).HasPrecision(10, 2);
+            category.PrimitiveCollection(c => c.SeatIds);
+            category.HasIndex("EventId", nameof(TicketCategory.Name)).IsUnique();
         });
     }
 
