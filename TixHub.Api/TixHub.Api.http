@@ -1,5 +1,9 @@
 @TixHub.Api_HostAddress = http://localhost:5090
-### US-1.1 Register - success
+############################################
+#  F1 - Accounts and Roles
+############################################
+
+### 1) Register alyaa  (expect 200 first time, 409 if already registered)
 POST {{TixHub.Api_HostAddress}}/api/identity/register
 Content-Type: application/json
 
@@ -8,16 +12,7 @@ Content-Type: application/json
   "password": "Secret123!"
 }
 
-### US-1.1 Register - same email again (expect 409)
-POST {{TixHub.Api_HostAddress}}/api/identity/register
-Content-Type: application/json
-
-{
-  "email": "ALYAA@test.com",
-  "password": "Secret123!"
-}
-
-### US-1.1 Register - invalid data (expect 400)
+### 2) Register with invalid data  (expect 400)
 POST {{TixHub.Api_HostAddress}}/api/identity/register
 Content-Type: application/json
 
@@ -25,25 +20,8 @@ Content-Type: application/json
   "email": "not-an-email",
   "password": "123"
 }
-### US-1.1 Login - success (copy the accessToken)
-POST {{TixHub.Api_HostAddress}}/api/identity/login
-Content-Type: application/json
 
-{
-  "email": "alyaa@test.com",
-  "password": "Secret123!"
-}
-
-### US-1.1 Login - wrong password (expect 401)
-POST {{TixHub.Api_HostAddress}}/api/identity/login
-Content-Type: application/json
-
-{
-  "email": "alyaa@test.com",
-  "password": "WrongPassword"
-}
-
-### Login and keep the token
+### 3) Login as alyaa  (expect 200)
 # @name login
 POST {{TixHub.Api_HostAddress}}/api/identity/login
 Content-Type: application/json
@@ -53,13 +31,24 @@ Content-Type: application/json
   "password": "Secret123!"
 }
 
-### F1: Who am I - with token (expect 200)
+### 4) Login with wrong password  (expect 401)
+POST {{TixHub.Api_HostAddress}}/api/identity/login
+Content-Type: application/json
+
+{
+  "email": "alyaa@test.com",
+  "password": "WrongPassword"
+}
+
+### 5) Who am I - with token  (expect 200)
+# @name me
 GET {{TixHub.Api_HostAddress}}/api/identity/me
 Authorization: Bearer {{login.response.body.$.accessToken}}
 
-### F1: Who am I - without token (expect 401)
+### 6) Who am I - without token  (expect 401)
 GET {{TixHub.Api_HostAddress}}/api/identity/me
-### Login as admin
+
+### 7) Login as admin  (expect 200)
 # @name admin
 POST {{TixHub.Api_HostAddress}}/api/identity/login
 Content-Type: application/json
@@ -69,35 +58,44 @@ Content-Type: application/json
   "password": "Admin123!"
 }
 
-### Get my user id (as customer)
-# @name me
-GET {{TixHub.Api_HostAddress}}/api/identity/me
-Authorization: Bearer {{login.response.body.$.accessToken}}
-
-### US-1.2 Customer tries to grant a role (expect 403)
+### 8) alyaa tries to grant a role  (expect 403)
 POST {{TixHub.Api_HostAddress}}/api/identity/users/{{me.response.body.$.userId}}/roles
 Authorization: Bearer {{login.response.body.$.accessToken}}
 Content-Type: application/json
 
 { "role": "Organizer" }
 
-### US-1.2 Admin grants Organizer (expect 204)
+### 9) Admin grants Organizer to alyaa  (expect 204)
 POST {{TixHub.Api_HostAddress}}/api/identity/users/{{me.response.body.$.userId}}/roles
 Authorization: Bearer {{admin.response.body.$.accessToken}}
 Content-Type: application/json
 
 { "role": "Organizer" }
 
-### US-1.2 Admin tries to grant Administrator (expect 400)
+### 10) Admin tries to grant Administrator  (expect 400)
 POST {{TixHub.Api_HostAddress}}/api/identity/users/{{me.response.body.$.userId}}/roles
 Authorization: Bearer {{admin.response.body.$.accessToken}}
 Content-Type: application/json
 
 { "role": "Administrator" }
 
-### US-2.1 Organizer creates a venue (expect 201)
+### 11) Login as alyaa AGAIN to get a token with Organizer  (expect 200)
+# @name organizer
+POST {{TixHub.Api_HostAddress}}/api/identity/login
+Content-Type: application/json
+
+{
+  "email": "alyaa@test.com",
+  "password": "Secret123!"
+}
+
+############################################
+#  F2 - Venues
+############################################
+
+### 12) Organizer creates a venue  (expect 201)
 POST {{TixHub.Api_HostAddress}}/api/catalog/venues
-Authorization: Bearer {{login.response.body.$.accessToken}}
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -106,9 +104,9 @@ Content-Type: application/json
   "capacity": 200
 }
 
-### US-2.1 Invalid capacity (expect 400 with reason)
+### 13) Venue with invalid capacity  (expect 400 with reason)
 POST {{TixHub.Api_HostAddress}}/api/catalog/venues
-Authorization: Bearer {{login.response.body.$.accessToken}}
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -117,7 +115,7 @@ Content-Type: application/json
   "capacity": 0
 }
 
-### US-2.1 Admin is not an organizer (expect 403)
+### 14) Admin is not an organizer  (expect 403)
 POST {{TixHub.Api_HostAddress}}/api/catalog/venues
 Authorization: Bearer {{admin.response.body.$.accessToken}}
 Content-Type: application/json
@@ -127,4 +125,3 @@ Content-Type: application/json
   "address": "Somewhere",
   "capacity": 10
 }
-###
