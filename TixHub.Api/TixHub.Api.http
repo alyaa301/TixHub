@@ -42,4 +42,21 @@ Content-Type: application/json
   "email": "alyaa@test.com",
   "password": "WrongPassword"
 }
+
+### Login and keep the token
+# @name login
+POST {{TixHub.Api_HostAddress}}/api/identity/login
+Content-Type: application/json
+
+{
+  "email": "alyaa@test.com",
+  "password": "Secret123!"
+}
+
+### F1: Who am I - with token (expect 200)
+GET {{TixHub.Api_HostAddress}}/api/identity/me
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### F1: Who am I - without token (expect 401)
+GET {{TixHub.Api_HostAddress}}/api/identity/me
 ###
