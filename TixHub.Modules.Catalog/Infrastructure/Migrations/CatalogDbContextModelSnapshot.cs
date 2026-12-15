@@ -23,6 +23,35 @@ namespace TixHub.Modules.Catalog.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("TixHub.Modules.Catalog.Domain.Seat", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Row")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Section")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<Guid>("VenueId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VenueId", "Section", "Row", "Number")
+                        .IsUnique();
+
+                    b.ToTable("Seats", "catalog");
+                });
+
             modelBuilder.Entity("TixHub.Modules.Catalog.Domain.Venue", b =>
                 {
                     b.Property<Guid>("Id")
@@ -53,6 +82,20 @@ namespace TixHub.Modules.Catalog.Infrastructure.Migrations
                     b.HasIndex("OrganizerId");
 
                     b.ToTable("Venues", "catalog");
+                });
+
+            modelBuilder.Entity("TixHub.Modules.Catalog.Domain.Seat", b =>
+                {
+                    b.HasOne("TixHub.Modules.Catalog.Domain.Venue", null)
+                        .WithMany("Seats")
+                        .HasForeignKey("VenueId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TixHub.Modules.Catalog.Domain.Venue", b =>
+                {
+                    b.Navigation("Seats");
                 });
 #pragma warning restore 612, 618
         }

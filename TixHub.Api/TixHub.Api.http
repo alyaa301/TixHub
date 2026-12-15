@@ -94,6 +94,7 @@ Content-Type: application/json
 ############################################
 
 ### 12) Organizer creates a venue  (expect 201)
+# @name venue
 POST {{TixHub.Api_HostAddress}}/api/catalog/venues
 Authorization: Bearer {{organizer.response.body.$.accessToken}}
 Content-Type: application/json
@@ -124,4 +125,86 @@ Content-Type: application/json
   "name": "Admin Venue",
   "address": "Somewhere",
   "capacity": 10
+}
+############################################
+#  F2 - Seat layout
+############################################
+
+### 15) Define layout: 2 sections x 2 rows x 5 seats = 20 seats  (expect 200)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/venues/{{venue.response.body.$.venueId}}/layout
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "sections": [
+    { "name": "A", "rows": [ { "name": "1", "seats": 5 }, { "name": "2", "seats": 5 } ] },
+    { "name": "B", "rows": [ { "name": "1", "seats": 5 }, { "name": "2", "seats": 5 } ] }
+  ]
+}
+
+### 16) Get venue with its layout  (expect 200, totalSeats = 20)
+GET {{TixHub.Api_HostAddress}}/api/catalog/venues/{{venue.response.body.$.venueId}}
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+
+### 17) Layout bigger than capacity  (expect 400)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/venues/{{venue.response.body.$.venueId}}/layout
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "sections": [ { "name": "A", "rows": [ { "name": "1", "seats": 201 } ] } ]
+}
+
+### 18) Same row twice in a section  (expect 400 "defined more than once")
+PUT {{TixHub.Api_HostAddress}}/api/catalog/venues/{{venue.response.body.$.venueId}}/layout
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "sections": [ { "name": "A", "rows": [ { "name": "1", "seats": 3 }, { "name": "1", "seats": 2 } ] } ]
+}
+
+############################################
+#  NFR-9 - another organizer cannot touch alyaa's venue
+############################################
+
+### 19) Register a second user  (expect 200 or 409)
+POST {{TixHub.Api_HostAddress}}/api/identity/register
+Content-Type: application/json
+
+{ "email": "other@test.com", "password": "Secret123!" }
+
+### 20) Login as other
+# @name other
+POST {{TixHub.Api_HostAddress}}/api/identity/login
+Content-Type: application/json
+
+{ "email": "other@test.com", "password": "Secret123!" }
+
+### 21) Get other's id
+# @name otherMe
+GET {{TixHub.Api_HostAddress}}/api/identity/me
+Authorization: Bearer {{other.response.body.$.accessToken}}
+
+### 22) Admin makes other an Organizer  (expect 204)
+POST {{TixHub.Api_HostAddress}}/api/identity/users/{{otherMe.response.body.$.userId}}/roles
+Authorization: Bearer {{admin.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "role": "Organizer" }
+
+### 23) Login as other again (now Organizer)
+# @name otherOrganizer
+POST {{TixHub.Api_HostAddress}}/api/identity/login
+Content-Type: application/json
+
+{ "email": "other@test.com", "password": "Secret123!" }
+
+### 24) Other organizer edits alyaa's venue  (expect 403)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/venues/{{venue.response.body.$.venueId}}/layout
+Authorization: Bearer {{otherOrganizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "sections": [ { "name": "X", "rows": [ { "name": "1", "seats": 1 } ] } ]
 }

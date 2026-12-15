@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TixHub.Modules.Catalog.Features.CreateVenue;
+using TixHub.Modules.Catalog.Features.DefineVenueLayout;
+using TixHub.Modules.Catalog.Features.GetVenue;
 using TixHub.Modules.Catalog.Infrastructure;
 
 namespace TixHub.Modules.Catalog;
@@ -28,6 +30,8 @@ public static class CatalogModule
         var group = app.MapGroup("/api/catalog");
 
         CreateVenue.MapEndpoint(group);
+        GetVenue.MapEndpoint(group);
+        DefineVenueLayout.MapEndpoint(group);
 
         return app;
     }
