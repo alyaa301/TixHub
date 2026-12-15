@@ -1,8 +1,8 @@
-\# ADR-0002: Modular monolith
+﻿# ADR-0002: Modular monolith
 
 
 
-\## Context
+## Context
 
 NFR-12 requires clearly separated areas, where changing one area's
 
@@ -14,27 +14,27 @@ command.
 
 
 
-\## Options
+## Options
 
-1\. One normal project (all tables in one DbContext): fastest, but any
+1. One normal project (all tables in one DbContext): fastest, but any
 
-&#x20;  code can read any table, so it breaks NFR-12.
+   code can read any table, so it breaks NFR-12.
 
-2\. Microservices (one service per area): strong separation, but many
+2. Microservices (one service per area): strong separation, but many
 
-&#x20;  deployables, databases and network failures. Too much for one week,
+   deployables, databases and network failures. Too much for one week,
 
-&#x20;  and the SRS does not need separate deployment.
+   and the SRS does not need separate deployment.
 
-3\. Modular monolith: one application, split into modules. Each module
+3. Modular monolith: one application, split into modules. Each module
 
-&#x20;  owns its own tables and talks to others only through events or
+   owns its own tables and talks to others only through events or
 
-&#x20;  small public contracts.
+   small public contracts.
 
 
 
-\## Decision
+## Decision
 
 Modular monolith with these modules: Identity, Catalog, Booking,
 
@@ -42,13 +42,13 @@ Payments, Notifications, Reporting, CheckIn.
 
 
 
-\## Consequences
+## Consequences
 
-\+ One application to run, debug and demo.
++ One application to run, debug and demo.
 
-\+ Real boundaries: each module has its own database schema.
++ Real boundaries: each module has its own database schema.
 
-\- Nothing physically stops a module from reading another module's
+- Nothing physically stops a module from reading another module's
 
-&#x20; tables; we must enforce it with tests and code review.
+  tables; we must enforce it with tests and code review.
 

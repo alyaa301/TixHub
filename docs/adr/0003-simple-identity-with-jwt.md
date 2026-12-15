@@ -1,8 +1,8 @@
-\# ADR-0003: Simple user store with JWT instead of ASP.NET Core Identity
+﻿# ADR-0003: Simple user store with JWT instead of ASP.NET Core Identity
 
 
 
-\## Context
+## Context
 
 F1 needs register, login and four roles (Customer, Organizer,
 
@@ -12,25 +12,25 @@ stored in readable form.
 
 
 
-\## Options
+## Options
 
-1\. ASP.NET Core Identity: proven and complete, but creates 7 tables
+1. ASP.NET Core Identity: proven and complete, but creates 7 tables
 
-&#x20;  and many features we do not need (2FA, external logins, email
+   and many features we do not need (2FA, external logins, email
 
-&#x20;  confirmation).
+   confirmation).
 
-2\. Own small Users table + Microsoft's PasswordHasher (PBKDF2) +
+2. Own small Users table + Microsoft's PasswordHasher (PBKDF2) +
 
-&#x20;  JWT tokens.
+   JWT tokens.
 
-3\. External identity provider (e.g. Keycloak): another container and
+3. External identity provider (e.g. Keycloak): another container and
 
-&#x20;  a lot of setup for no requirement in the SRS.
+   a lot of setup for no requirement in the SRS.
 
 
 
-\## Decision
+## Decision
 
 Option 2. We do not write our own hashing: we use Microsoft's
 
@@ -40,11 +40,11 @@ user id and roles.
 
 
 
-\## Consequences
+## Consequences
 
-\+ Small, fully understood code that covers F1 exactly.
++ Small, fully understood code that covers F1 exactly.
 
-\+ Passwords are hashed with a salted, slow algorithm (NFR-9).
++ Passwords are hashed with a salted, slow algorithm (NFR-9).
 
-\- Features like 2FA or account lockout would have to be built by us.
+- Features like 2FA or account lockout would have to be built by us.
 
