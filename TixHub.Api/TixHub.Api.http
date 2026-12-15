@@ -59,4 +59,39 @@ Authorization: Bearer {{login.response.body.$.accessToken}}
 
 ### F1: Who am I - without token (expect 401)
 GET {{TixHub.Api_HostAddress}}/api/identity/me
+### Login as admin
+# @name admin
+POST {{TixHub.Api_HostAddress}}/api/identity/login
+Content-Type: application/json
+
+{
+  "email": "admin@tixhub.local",
+  "password": "Admin123!"
+}
+
+### Get my user id (as customer)
+# @name me
+GET {{TixHub.Api_HostAddress}}/api/identity/me
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### US-1.2 Customer tries to grant a role (expect 403)
+POST {{TixHub.Api_HostAddress}}/api/identity/users/{{me.response.body.$.userId}}/roles
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "role": "Organizer" }
+
+### US-1.2 Admin grants Organizer (expect 204)
+POST {{TixHub.Api_HostAddress}}/api/identity/users/{{me.response.body.$.userId}}/roles
+Authorization: Bearer {{admin.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "role": "Organizer" }
+
+### US-1.2 Admin tries to grant Administrator (expect 400)
+POST {{TixHub.Api_HostAddress}}/api/identity/users/{{me.response.body.$.userId}}/roles
+Authorization: Bearer {{admin.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "role": "Administrator" }
 ###

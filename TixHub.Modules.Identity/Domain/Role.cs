@@ -16,4 +16,6 @@ public static class Role
 
     public static bool IsValid(string role) => All.Contains(role);
 
+    public static readonly IReadOnlyList<string> GrantableByAdmin =
+    [Organizer, GateStaff];
 }

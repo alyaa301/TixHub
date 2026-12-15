@@ -26,5 +26,17 @@ namespace TixHub.Modules.Identity.Domain
                 CreatedAtUtc = DateTime.UtcNow
             };
         }
+        public void GrantRole(string role)
+        {
+            if (!Role.IsValid(role))
+            {
+                throw new ArgumentException($"Unknown role '{role}'.", nameof(role));
+            }
+
+            if (!Roles.Contains(role))
+            {
+                Roles.Add(role);
+            }
+        }
     }
 }
