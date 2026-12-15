@@ -4,22 +4,28 @@ namespace TixHub.Api
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
             builder.Services.AddOpenApi();
             builder.Services.AddHealthChecks();
             builder.Services.AddIdentityModule(builder.Configuration);
+
             var app = builder.Build();
 
             if (app.Environment.IsDevelopment())
             {
-                app.MapOpenApi();
+                app.MapOpenApi().AllowAnonymous();
             }
 
-            app.MapHealthChecks("/health");
+            app.UseAuthentication();
+            app.UseAuthorization();
+
+            app.MapHealthChecks("/health").AllowAnonymous();
             app.MapIdentityModule();
+
+            await app.Services.InitializeIdentityModuleAsync();
 
             app.Run();
         }

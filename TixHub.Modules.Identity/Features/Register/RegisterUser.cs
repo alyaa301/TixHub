@@ -18,7 +18,7 @@ internal static class RegisterUser
 
     public static void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapPost("/register", Handle);
+        app.MapPost("/register", Handle).AllowAnonymous();
     }
 
     private static async Task<IResult> Handle(

@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace TixHub.Modules.Identity.Domain;
+﻿namespace TixHub.Modules.Identity.Contracts;
 
 public static class Role
 {
@@ -14,8 +10,8 @@ public static class Role
     public static readonly IReadOnlyList<string> All =
         [Customer, Organizer, GateStaff, Administrator];
 
-    public static bool IsValid(string role) => All.Contains(role);
-
     public static readonly IReadOnlyList<string> GrantableByAdmin =
-    [Organizer, GateStaff];
+        [Organizer, GateStaff];
+
+    public static bool IsValid(string role) => All.Contains(role);
 }

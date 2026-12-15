@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
-
+using TixHub.Modules.Identity.Contracts;
 namespace TixHub.Modules.Identity.Domain
 {
 

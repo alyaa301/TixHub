@@ -1,13 +1,21 @@
-﻿using Microsoft.AspNetCore.Builder;
+﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+using TixHub.Modules.Identity.Contracts;
 using TixHub.Modules.Identity.Domain;
+using TixHub.Modules.Identity.Features.GetCurrentUser;
+using TixHub.Modules.Identity.Features.GrantRole;
 using TixHub.Modules.Identity.Features.Login;
 using TixHub.Modules.Identity.Features.Register;
 using TixHub.Modules.Identity.Infrastructure;
+
 namespace TixHub.Modules.Identity;
 
 public static class IdentityModule
@@ -23,8 +31,35 @@ public static class IdentityModule
                 sql.MigrationsHistoryTable("__EFMigrationsHistory", IdentityDbContext.Schema)));
 
         services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
+
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
         services.AddSingleton<TokenProvider>();
+
+        var jwt = configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()!;
+
+        services
+            .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+            .AddJwtBearer(options =>
+            {
+                options.MapInboundClaims = false;
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidIssuer = jwt.Issuer,
+                    ValidAudience = jwt.Audience,
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.SigningKey)),
+                    NameClaimType = IdentityClaims.UserId,
+                    RoleClaimType = IdentityClaims.Role
+
+                };
+            });
+
+        services.AddAuthorization(options =>
+        {
+            options.FallbackPolicy = new AuthorizationPolicyBuilder()
+                .RequireAuthenticatedUser()
+                .Build();
+        });
+
         return services;
     }
 
@@ -32,9 +67,14 @@ public static class IdentityModule
     {
         var group = app.MapGroup("/api/identity");
 
-        group.MapGet("/ping", () => "Identity module is alive");
         RegisterUser.MapEndpoint(group);
         LoginUser.MapEndpoint(group);
+        GetCurrentUser.MapEndpoint(group);
+        GrantRole.MapEndpoint(group);
         return app;
+    }
+    public static Task InitializeIdentityModuleAsync(this IServiceProvider services)
+    {
+        return IdentityInitializer.InitializeAsync(services);
     }
 }

@@ -1,4 +1,5 @@
 <Solution>
   <Project Path="TixHub.Api/TixHub.Api.csproj" />
+  <Project Path="TixHub.Modules.Identity.Contracts/TixHub.Modules.Identity.Contracts.csproj" />
   <Project Path="TixHub.Modules.Identity/TixHub.Modules.Identity.csproj" />
 </Solution>

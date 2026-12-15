@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using TixHub.Modules.Identity.Domain;
 using TixHub.Modules.Identity.Infrastructure;
-
+using TixHub.Modules.Identity.Contracts;
 namespace TixHub.Modules.Identity.Features.GrantRole;
 
 internal static class GrantRole

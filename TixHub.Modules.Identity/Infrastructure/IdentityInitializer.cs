@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TixHub.Modules.Identity.Domain;
-
+using TixHub.Modules.Identity.Contracts;
 namespace TixHub.Modules.Identity.Infrastructure;
 
 internal static class IdentityInitializer

@@ -1,8 +1,9 @@
-﻿using System.Security.Claims;
-using System.Text;
-using Microsoft.Extensions.Options;
+﻿using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
+using System.Security.Claims;
+using System.Text;
+using TixHub.Modules.Identity.Contracts;
 using TixHub.Modules.Identity.Domain;
 
 namespace TixHub.Modules.Identity.Infrastructure;
@@ -17,11 +18,10 @@ internal sealed class TokenProvider(IOptions<JwtOptions> options)
 
         var claims = new List<Claim>
         {
-            new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-            new(JwtRegisteredClaimNames.Email, user.Email)
+            new(IdentityClaims.UserId, user.Id.ToString()),
+            new(IdentityClaims.Email, user.Email)
         };
-        claims.AddRange(user.Roles.Select(role => new Claim("role", role)));
-
+        claims.AddRange(user.Roles.Select(role => new Claim(IdentityClaims.Role, role)));
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwt.SigningKey));
 
         var descriptor = new SecurityTokenDescriptor

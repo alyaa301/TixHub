@@ -13,4 +13,7 @@
     <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\TixHub.Modules.Identity.Contracts\TixHub.Modules.Identity.Contracts.csproj" />
+  </ItemGroup>
 </Project>

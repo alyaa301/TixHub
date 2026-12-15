@@ -1,8 +1,9 @@
-﻿using System.Security.Claims;
-using Microsoft.AspNetCore.Builder;
+﻿using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
+using TixHub.Modules.Identity.Contracts;
 using TixHub.Modules.Identity.Infrastructure;
 
 namespace TixHub.Modules.Identity.Features.GetCurrentUser;
@@ -21,8 +22,7 @@ internal static class GetCurrentUser
         IdentityDbContext db,
         CancellationToken cancellationToken)
     {
-        var userId = Guid.Parse(principal.FindFirstValue("sub")!);
-
+        var userId = principal.GetUserId();
         var user = await db.Users
             .AsNoTracking()
             .Where(u => u.Id == userId)
