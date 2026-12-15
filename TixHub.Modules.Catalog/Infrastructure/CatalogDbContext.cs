@@ -20,6 +20,24 @@ internal sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> option
             venue.Property(v => v.Name).HasMaxLength(200);
             venue.Property(v => v.Address).HasMaxLength(500);
             venue.HasIndex(v => v.OrganizerId);
+
+            venue.HasMany(v => v.Seats)
+                .WithOne()
+                .HasForeignKey("VenueId")
+                .IsRequired()
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Seat>(seat =>
+        {
+            seat.ToTable("Seats");
+            seat.HasKey(s => s.Id);
+            seat.Property(s => s.Id).ValueGeneratedNever();
+            seat.Property(s => s.Section).HasMaxLength(50);
+            seat.Property(s => s.Row).HasMaxLength(20);
+            seat.Ignore(s => s.Location);
+            seat.HasIndex("VenueId", nameof(Seat.Section), nameof(Seat.Row), nameof(Seat.Number))
+                .IsUnique();
         });
     }
 }
