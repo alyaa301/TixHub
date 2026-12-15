@@ -9,7 +9,7 @@ internal sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> option
     public const string Schema = "catalog";
 
     public DbSet<Venue> Venues => Set<Venue>();
-
+    public DbSet<Event> Events => Set<Event>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schema);
@@ -39,5 +39,22 @@ internal sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> option
             seat.HasIndex("VenueId", nameof(Seat.Section), nameof(Seat.Row), nameof(Seat.Number))
                 .IsUnique();
         });
+        modelBuilder.Entity<Event>(@event =>
+        {
+            @event.HasKey(e => e.Id);
+            @event.Property(e => e.Title).HasMaxLength(200);
+            @event.Property(e => e.Description).HasMaxLength(4000);
+            @event.Property(e => e.Category).HasMaxLength(50);
+            @event.Property(e => e.City).HasMaxLength(100);
+            @event.Property(e => e.Status).HasConversion<string>().HasMaxLength(20);
+            @event.HasIndex(e => e.VenueId);
+            @event.HasIndex(e => e.OrganizerId);
+
+            @event.HasOne<Venue>()
+                .WithMany()
+                .HasForeignKey(e => e.VenueId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
     }
+
 }

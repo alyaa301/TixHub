@@ -208,3 +208,61 @@ Content-Type: application/json
 {
   "sections": [ { "name": "X", "rows": [ { "name": "1", "seats": 1 } ] } ]
 }
+
+### 25) Organizer creates an event  (expect 201, status Draft)
+# @name event
+POST {{TixHub.Api_HostAddress}}/api/catalog/events
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "venueId": "{{venue.response.body.$.venueId}}",
+  "title": "Amr Diab Live",
+  "description": "Summer concert",
+  "category": "Music",
+  "city": "Cairo",
+  "startsAt": "2027-03-01T20:00:00+02:00",
+  "endsAt": "2027-03-01T23:00:00+02:00"
+}
+
+### 26) Event that ends before it starts  (expect 400 with reason)
+POST {{TixHub.Api_HostAddress}}/api/catalog/events
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "venueId": "{{venue.response.body.$.venueId}}",
+  "title": "Broken times",
+  "category": "Music",
+  "city": "Cairo",
+  "startsAt": "2027-03-01T20:00:00+02:00",
+  "endsAt": "2027-03-01T19:00:00+02:00"
+}
+
+### 27) Event in the past  (expect 400 with reason)
+POST {{TixHub.Api_HostAddress}}/api/catalog/events
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "venueId": "{{venue.response.body.$.venueId}}",
+  "title": "Too late",
+  "category": "Music",
+  "city": "Cairo",
+  "startsAt": "2025-03-01T20:00:00+02:00",
+  "endsAt": "2025-03-01T23:00:00+02:00"
+}
+
+### 28) Other organizer creates an event at alyaa's venue  (expect 403)
+POST {{TixHub.Api_HostAddress}}/api/catalog/events
+Authorization: Bearer {{otherOrganizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "venueId": "{{venue.response.body.$.venueId}}",
+  "title": "Not my venue",
+  "category": "Music",
+  "city": "Cairo",
+  "startsAt": "2027-03-01T20:00:00+02:00",
+  "endsAt": "2027-03-01T23:00:00+02:00"
+}

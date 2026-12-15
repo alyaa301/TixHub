@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using TixHub.Modules.Catalog.Features.CreateEvent;
 using TixHub.Modules.Catalog.Features.CreateVenue;
 using TixHub.Modules.Catalog.Features.DefineVenueLayout;
 using TixHub.Modules.Catalog.Features.GetVenue;
@@ -19,9 +20,10 @@ public static class CatalogModule
         var connectionString = configuration.GetConnectionString("TixHub");
 
         services.AddDbContext<CatalogDbContext>(options =>
+
             options.UseSqlServer(connectionString, sql =>
                 sql.MigrationsHistoryTable("__EFMigrationsHistory", CatalogDbContext.Schema)));
-
+        services.AddSingleton(TimeProvider.System);
         return services;
     }
 
@@ -32,7 +34,7 @@ public static class CatalogModule
         CreateVenue.MapEndpoint(group);
         GetVenue.MapEndpoint(group);
         DefineVenueLayout.MapEndpoint(group);
-
+        CreateEvent.MapEndpoint(group);
         return app;
     }
 
