@@ -94,4 +94,37 @@ Authorization: Bearer {{admin.response.body.$.accessToken}}
 Content-Type: application/json
 
 { "role": "Administrator" }
+
+### US-2.1 Organizer creates a venue (expect 201)
+POST {{TixHub.Api_HostAddress}}/api/catalog/venues
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Cairo Stadium",
+  "address": "Nasr City, Cairo",
+  "capacity": 200
+}
+
+### US-2.1 Invalid capacity (expect 400 with reason)
+POST {{TixHub.Api_HostAddress}}/api/catalog/venues
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Bad Venue",
+  "address": "Somewhere",
+  "capacity": 0
+}
+
+### US-2.1 Admin is not an organizer (expect 403)
+POST {{TixHub.Api_HostAddress}}/api/catalog/venues
+Authorization: Bearer {{admin.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Admin Venue",
+  "address": "Somewhere",
+  "capacity": 10
+}
 ###

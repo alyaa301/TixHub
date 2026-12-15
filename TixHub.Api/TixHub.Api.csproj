@@ -16,6 +16,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TixHub.Modules.Identity\TixHub.Modules.Identity.csproj" />
+    <ProjectReference Include="..\TixHub.SharedKernel\TixHub.SharedKernel.csproj" />
+    <ProjectReference Include="..\TixHub.Modules.Catalog\TixHub.Modules.Catalog.csproj" />
   </ItemGroup>
 
 </Project>

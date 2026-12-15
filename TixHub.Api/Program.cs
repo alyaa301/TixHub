@@ -1,4 +1,6 @@
 
+using TixHub.Api.Infrastructure;
+using TixHub.Modules.Catalog;
 using TixHub.Modules.Identity;
 namespace TixHub.Api
 {
@@ -10,10 +12,12 @@ namespace TixHub.Api
 
             builder.Services.AddOpenApi();
             builder.Services.AddHealthChecks();
+            builder.Services.AddProblemDetails();
+            builder.Services.AddExceptionHandler<DomainExceptionHandler>();
             builder.Services.AddIdentityModule(builder.Configuration);
-
+            builder.Services.AddCatalogModule(builder.Configuration);
             var app = builder.Build();
-
+            app.UseExceptionHandler();
             if (app.Environment.IsDevelopment())
             {
                 app.MapOpenApi().AllowAnonymous();
@@ -24,9 +28,9 @@ namespace TixHub.Api
 
             app.MapHealthChecks("/health").AllowAnonymous();
             app.MapIdentityModule();
-
+            app.MapCatalogModule();
             await app.Services.InitializeIdentityModuleAsync();
-
+            await app.Services.InitializeCatalogModuleAsync();
             app.Run();
         }
     }

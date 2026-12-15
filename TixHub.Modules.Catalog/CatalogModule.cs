@@ -1,0 +1,42 @@
+﻿using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using TixHub.Modules.Catalog.Features.CreateVenue;
+using TixHub.Modules.Catalog.Infrastructure;
+
+namespace TixHub.Modules.Catalog;
+
+public static class CatalogModule
+{
+    public static IServiceCollection AddCatalogModule(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("TixHub");
+
+        services.AddDbContext<CatalogDbContext>(options =>
+            options.UseSqlServer(connectionString, sql =>
+                sql.MigrationsHistoryTable("__EFMigrationsHistory", CatalogDbContext.Schema)));
+
+        return services;
+    }
+
+    public static IEndpointRouteBuilder MapCatalogModule(this IEndpointRouteBuilder app)
+    {
+        var group = app.MapGroup("/api/catalog");
+
+        CreateVenue.MapEndpoint(group);
+
+        return app;
+    }
+
+    public static async Task InitializeCatalogModuleAsync(this IServiceProvider services)
+    {
+        using var scope = services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
+
+        await db.Database.MigrateAsync();
+    }
+}
