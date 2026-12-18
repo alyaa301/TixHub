@@ -47,6 +47,7 @@ internal sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> option
             @event.Property(e => e.Category).HasMaxLength(50);
             @event.Property(e => e.City).HasMaxLength(100);
             @event.Property(e => e.Status).HasConversion<string>().HasMaxLength(20);
+            @event.Property(e => e.Version).IsConcurrencyToken();
             @event.HasIndex(e => e.VenueId);
             @event.HasIndex(e => e.OrganizerId);
 

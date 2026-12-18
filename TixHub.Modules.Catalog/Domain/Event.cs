@@ -16,6 +16,7 @@ internal sealed class Event
     public EventStatus Status { get; private set; }
     public DateTime? SalesOpenAtUtc { get; private set; }
     public DateTime CreatedAtUtc { get; private set; }
+    public Guid Version { get; private set; }
     private readonly List<TicketCategory> _ticketCategories = [];
     public IReadOnlyList<TicketCategory> TicketCategories => _ticketCategories;
     private readonly List<GateStaffAssignment> _gateStaff = [];
@@ -56,10 +57,13 @@ internal sealed class Event
             StartsAtUtc = startsAtUtc,
             EndsAtUtc = endsAtUtc,
             Status = EventStatus.Draft,
-            CreatedAtUtc = nowUtc
+            CreatedAtUtc = nowUtc,
+            Version = Guid.NewGuid()
+
 
 
         };
+
     }
     public void UpdateDetails(
     string title,
@@ -97,6 +101,7 @@ internal sealed class Event
         City = city.Trim();
         StartsAtUtc = startsAtUtc;
         EndsAtUtc = endsAtUtc;
+        MarkChanged();
     }
 
     public void DefineTicketCategories(Venue venue, IReadOnlyList<TicketCategoryInput> categories)
@@ -190,6 +195,7 @@ internal sealed class Event
 
                     seatIds.Add(seat.Id);
                 }
+
             }
 
             newCategories.Add(new TicketCategory(name, input.Price, input.EarlyBirdPrice, input.EarlyBirdEndsAtUtc, seatIds));
@@ -202,6 +208,7 @@ internal sealed class Event
         _ticketCategories.Clear();
 
         _ticketCategories.AddRange(newCategories);
+        MarkChanged();
     }
     public void Publish(Venue venue, DateTime salesOpenAtUtc)
     {
@@ -235,6 +242,7 @@ internal sealed class Event
         }
 
         _gateStaff.Add(new GateStaffAssignment(staffUserId, nowUtc));
+        MarkChanged();
     }
 
     public void OpenSales(DateTime nowUtc)
@@ -247,6 +255,7 @@ internal sealed class Event
         }
 
         Status = EventStatus.OnSale;
+        MarkChanged();
     }
 
     public void CloseSales(DateTime nowUtc)
@@ -259,7 +268,10 @@ internal sealed class Event
         }
 
         Status = EventStatus.Completed;
+        MarkChanged();
     }
+
+    private void MarkChanged() => Version = Guid.NewGuid();
 
     internal static bool CanMove(EventStatus from, EventStatus to) =>
         AllowedTransitions[from].Contains(to);
