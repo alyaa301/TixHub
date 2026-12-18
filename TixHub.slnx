@@ -7,4 +7,5 @@
   <Project Path="TixHub.Modules.Identity.Contracts/TixHub.Modules.Identity.Contracts.csproj" />
   <Project Path="TixHub.Modules.Identity/TixHub.Modules.Identity.csproj" />
   <Project Path="TixHub.SharedKernel/TixHub.SharedKernel.csproj" />
+  <Project Path="TixHub.Simulators.Payment/TixHub.Simulators.Payment.csproj" />
 </Solution>
