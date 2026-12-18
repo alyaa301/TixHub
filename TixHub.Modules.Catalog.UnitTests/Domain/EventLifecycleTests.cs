@@ -124,4 +124,76 @@ public class EventLifecycleTests
         Assert.Contains("have no ticket category", exception.Message);
         Assert.Equal(2, @event.TicketCategories.Count);
     }
+
+    [Fact]
+    public void Sales_open_at_the_scheduled_time()
+    {
+        var (venue, @event) = CreateEventReadyToPublish();
+        var salesOpenAt = Now.AddDays(5);
+        @event.Publish(venue, salesOpenAt);
+
+        @event.OpenSales(salesOpenAt);
+
+        Assert.Equal(EventStatus.OnSale, @event.Status);
+    }
+
+    [Fact]
+    public void Sales_cannot_open_before_the_scheduled_time()
+    {
+        var (venue, @event) = CreateEventReadyToPublish();
+        var salesOpenAt = Now.AddDays(5);
+        @event.Publish(venue, salesOpenAt);
+
+        Assert.Throws<DomainException>(() => @event.OpenSales(salesOpenAt.AddMinutes(-1)));
+        Assert.Equal(EventStatus.Published, @event.Status);
+    }
+
+    [Fact]
+    public void Sales_of_a_draft_event_cannot_open()
+    {
+        var (_, @event) = CreateEventReadyToPublish();
+
+        var exception = Assert.Throws<DomainException>(() => @event.OpenSales(Now.AddDays(5)));
+
+        Assert.Equal("An event cannot move from Draft to OnSale.", exception.Message);
+    }
+
+    [Fact]
+    public void Prices_cannot_change_once_sales_are_open()
+    {
+        var (venue, @event) = CreateEventReadyToPublish();
+        @event.Publish(venue, Now.AddDays(5));
+        @event.OpenSales(Now.AddDays(5));
+
+        var exception = Assert.Throws<DomainException>(() => @event.DefineTicketCategories(venue,
+        [
+            Category("VIP", new SeatSelector("A", null)),
+            Category("Regular", new SeatSelector("B", null))
+        ]));
+
+        Assert.Contains("cannot change while the event is OnSale", exception.Message);
+    }
+
+    [Fact]
+    public void Sales_close_when_the_event_starts()
+    {
+        var (venue, @event) = CreateEventReadyToPublish();
+        @event.Publish(venue, Now.AddDays(5));
+        @event.OpenSales(Now.AddDays(5));
+
+        @event.CloseSales(@event.StartsAtUtc);
+
+        Assert.Equal(EventStatus.Completed, @event.Status);
+    }
+
+    [Fact]
+    public void Sales_cannot_close_before_the_event_starts()
+    {
+        var (venue, @event) = CreateEventReadyToPublish();
+        @event.Publish(venue, Now.AddDays(5));
+        @event.OpenSales(Now.AddDays(5));
+
+        Assert.Throws<DomainException>(() => @event.CloseSales(@event.StartsAtUtc.AddMinutes(-1)));
+        Assert.Equal(EventStatus.OnSale, @event.Status);
+    }
 }

@@ -412,3 +412,49 @@ Authorization: Bearer {{otherOrganizer.response.body.$.accessToken}}
 Content-Type: application/json
 
 { "salesOpenAt": "2027-01-10T10:00:00+02:00" }
+
+### 42) Demo event that starts in 5 minutes  (expect 201)
+# @name demoEvent
+POST {{TixHub.Api_HostAddress}}/api/catalog/events
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "venueId": "{{venue.response.body.$.venueId}}",
+  "title": "Sales demo",
+  "category": "Music",
+  "city": "Cairo",
+  "startsAt": "{{$datetime iso8601 5 m}}",
+  "endsAt": "{{$datetime iso8601 2 h}}"
+}
+
+### 43) Demo event categories  (expect 200, uncoveredSeats = 0)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/events/{{demoEvent.response.body.$.eventId}}/ticket-categories
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "categories": [
+    { "name": "VIP", "price": 1500, "covers": [ { "section": "A" } ] },
+    { "name": "Regular", "price": 500, "covers": [ { "section": "B" } ] }
+  ]
+}
+
+### 44) Publish: sales open in 1 minute  (expect 200, then watch the API console)
+POST {{TixHub.Api_HostAddress}}/api/catalog/events/{{demoEvent.response.body.$.eventId}}/publish
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "salesOpenAt": "{{$datetime iso8601 1 m}}" }
+
+### 45) After sales opened: change prices  (expect 400: cannot change while the event is OnSale)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/events/{{demoEvent.response.body.$.eventId}}/ticket-categories
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "categories": [
+    { "name": "VIP", "price": 1, "covers": [ { "section": "A" } ] },
+    { "name": "Regular", "price": 1, "covers": [ { "section": "B" } ] }
+  ]
+}

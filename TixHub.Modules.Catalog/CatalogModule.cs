@@ -26,6 +26,7 @@ public static class CatalogModule
             options.UseSqlServer(connectionString, sql =>
                 sql.MigrationsHistoryTable("__EFMigrationsHistory", CatalogDbContext.Schema)));
         services.AddSingleton(TimeProvider.System);
+        services.AddHostedService<EventSalesScheduler>();
         return services;
     }
 

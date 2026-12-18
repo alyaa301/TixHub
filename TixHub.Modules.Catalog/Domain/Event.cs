@@ -205,6 +205,29 @@ internal sealed class Event
         SalesOpenAtUtc = salesOpenAtUtc;
         Status = EventStatus.Published;
     }
+    public void OpenSales(DateTime nowUtc)
+    {
+        EnsureCanMoveTo(EventStatus.OnSale);
+
+        if (nowUtc < SalesOpenAtUtc)
+        {
+            throw new DomainException($"Sales for this event open at {SalesOpenAtUtc:u}.");
+        }
+
+        Status = EventStatus.OnSale;
+    }
+
+    public void CloseSales(DateTime nowUtc)
+    {
+        EnsureCanMoveTo(EventStatus.Completed);
+
+        if (nowUtc < StartsAtUtc)
+        {
+            throw new DomainException("Sales close only when the event starts.");
+        }
+
+        Status = EventStatus.Completed;
+    }
 
     internal static bool CanMove(EventStatus from, EventStatus to) =>
         AllowedTransitions[from].Contains(to);
