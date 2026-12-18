@@ -569,4 +569,20 @@ POST {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.event
 Authorization: Bearer {{otherOrganizer.response.body.$.accessToken}}
 Content-Type: application/json
 
-{ "email": "gate@test.com" }
+{ "email": "gate@test.com" 
+}
+
+### 59) Customer lists upcoming events, no login  (expect 200)
+GET {{TixHub.Api_HostAddress}}/api/catalog/events
+
+### 60) Ask for 100 per page  (expect 200, pageSize = 50)
+GET {{TixHub.Api_HostAddress}}/api/catalog/events?pageSize=100
+
+### 61) Filter by city (any letter case)  (expect the event moved to Alexandria in 46)
+GET {{TixHub.Api_HostAddress}}/api/catalog/events?city=alexandria
+
+### 62) Filter by category and date range  (expect 200)
+GET {{TixHub.Api_HostAddress}}/api/catalog/events?category=Music&from=2027-03-01T00:00:00Z&to=2027-03-31T23:59:59Z
+
+### 63) 'from' after 'to'  (expect 400)
+GET {{TixHub.Api_HostAddress}}/api/catalog/events?from=2027-06-01T00:00:00Z&to=2027-05-01T00:00:00Z

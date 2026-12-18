@@ -9,6 +9,7 @@ using TixHub.Modules.Catalog.Features.CreateVenue;
 using TixHub.Modules.Catalog.Features.DefineTicketCategories;
 using TixHub.Modules.Catalog.Features.DefineVenueLayout;
 using TixHub.Modules.Catalog.Features.GetVenue;
+using TixHub.Modules.Catalog.Features.ListEvents;
 using TixHub.Modules.Catalog.Features.PublishEvent;
 using TixHub.Modules.Catalog.Features.UpdateEventDetails;
 using TixHub.Modules.Catalog.Infrastructure;
@@ -44,6 +45,7 @@ public static class CatalogModule
         PublishEvent.MapEndpoint(group);
         UpdateEventDetails.MapEndpoint(group);
         AssignGateStaff.MapEndpoint(group);
+        ListEvents.MapEndpoint(group);
         return app;
     }
 
