@@ -15,14 +15,14 @@ public sealed class TixHubApiFactory : WebApplicationFactory<Program>, IAsyncLif
         await _database.StartAsync();
     }
 
+    public string ConnectionString => new SqlConnectionStringBuilder(_database.GetConnectionString())
+    {
+        InitialCatalog = "TixHub"
+    }.ConnectionString;
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        var connectionString = new SqlConnectionStringBuilder(_database.GetConnectionString())
-        {
-            InitialCatalog = "TixHub"
-        }.ConnectionString;
-
-        builder.UseSetting("ConnectionStrings:TixHub", connectionString);
+        builder.UseSetting("ConnectionStrings:TixHub", ConnectionString);
     }
 
     async Task IAsyncLifetime.DisposeAsync()

@@ -22,6 +22,13 @@ internal static class TestData
 
         return await LoginAsync(factory, email, Password);
     }
+    public static async Task<HttpClient> CreateCustomerAsync(TixHubApiFactory factory)
+    {
+        var email = $"customer-{Guid.NewGuid():N}@test.com";
+        await PostAsync(factory.CreateClient(), "/api/identity/register", new { email, password = Password });
+
+        return await LoginAsync(factory, email, Password);
+    }
 
     public static async Task<Guid> CreateVenueWithSeatsAsync(HttpClient organizer)
     {
