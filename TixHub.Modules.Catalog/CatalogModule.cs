@@ -8,6 +8,7 @@ using TixHub.Modules.Catalog.Features.CreateVenue;
 using TixHub.Modules.Catalog.Features.DefineTicketCategories;
 using TixHub.Modules.Catalog.Features.DefineVenueLayout;
 using TixHub.Modules.Catalog.Features.GetVenue;
+using TixHub.Modules.Catalog.Features.PublishEvent;
 using TixHub.Modules.Catalog.Infrastructure;
 
 namespace TixHub.Modules.Catalog;
@@ -37,6 +38,7 @@ public static class CatalogModule
         DefineVenueLayout.MapEndpoint(group);
         CreateEvent.MapEndpoint(group);
         DefineTicketCategories.MapEndpoint(group);
+        PublishEvent.MapEndpoint(group);
         return app;
     }
 

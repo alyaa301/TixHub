@@ -14,9 +14,20 @@ internal sealed class Event
     public DateTime StartsAtUtc { get; private set; }
     public DateTime EndsAtUtc { get; private set; }
     public EventStatus Status { get; private set; }
+    public DateTime? SalesOpenAtUtc { get; private set; }
     public DateTime CreatedAtUtc { get; private set; }
     private readonly List<TicketCategory> _ticketCategories = [];
     public IReadOnlyList<TicketCategory> TicketCategories => _ticketCategories;
+    private static readonly Dictionary<EventStatus, EventStatus[]> AllowedTransitions = new()
+    {
+        [EventStatus.Draft] = [EventStatus.Published, EventStatus.Cancelled],
+        [EventStatus.Published] = [EventStatus.OnSale, EventStatus.Cancelled],
+        [EventStatus.OnSale] = [EventStatus.SoldOut, EventStatus.Completed, EventStatus.Cancelled],
+        [EventStatus.SoldOut] = [EventStatus.OnSale, EventStatus.Completed, EventStatus.Cancelled],
+        [EventStatus.Completed] = [],
+        [EventStatus.Cancelled] = []
+    };
+
     private Event() { }
 
     public static Event Create(
@@ -166,9 +177,61 @@ internal sealed class Event
 
             newCategories.Add(new TicketCategory(name, input.Price, input.EarlyBirdPrice, input.EarlyBirdEndsAtUtc, seatIds));
         }
+        if (Status == EventStatus.Published)
+        {
+            EnsureEverySeatIsCovered(venue, newCategories);
+        }
 
         _ticketCategories.Clear();
+
         _ticketCategories.AddRange(newCategories);
+    }
+    public void Publish(Venue venue, DateTime salesOpenAtUtc)
+    {
+        if (venue.Id != VenueId)
+        {
+            throw new ArgumentException("The venue does not belong to this event.", nameof(venue));
+        }
+
+        EnsureCanMoveTo(EventStatus.Published);
+
+        if (salesOpenAtUtc >= StartsAtUtc)
+        {
+            throw new DomainException("Sales must open before the event starts.");
+        }
+
+        EnsureEverySeatIsCovered(venue, _ticketCategories);
+
+        SalesOpenAtUtc = salesOpenAtUtc;
+        Status = EventStatus.Published;
+    }
+
+    internal static bool CanMove(EventStatus from, EventStatus to) =>
+        AllowedTransitions[from].Contains(to);
+
+    private void EnsureCanMoveTo(EventStatus next)
+    {
+        if (!CanMove(Status, next))
+        {
+            throw new DomainException($"An event cannot move from {Status} to {next}.");
+        }
+    }
+
+    private static void EnsureEverySeatIsCovered(Venue venue, IReadOnlyList<TicketCategory> categories)
+    {
+        if (categories.Count == 0)
+        {
+            throw new DomainException("Define the ticket categories before publishing.");
+        }
+
+        var coveredSeatIds = categories.SelectMany(c => c.SeatIds).ToHashSet();
+        var uncoveredSeats = venue.Seats.Where(s => !coveredSeatIds.Contains(s.Id)).ToList();
+
+        if (uncoveredSeats.Count > 0)
+        {
+            throw new DomainException(
+                $"{uncoveredSeats.Count} seat(s) have no ticket category, for example {uncoveredSeats[0].Location}. Every seat must belong to exactly one category.");
+        }
     }
 
     private static bool IsValidPrice(decimal price) =>

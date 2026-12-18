@@ -53,6 +53,9 @@ namespace TixHub.Modules.Catalog.Infrastructure.Migrations
                     b.Property<Guid>("OrganizerId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<DateTime?>("SalesOpenAtUtc")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime>("StartsAtUtc")
                         .HasColumnType("datetime2");
 
