@@ -228,6 +228,7 @@ internal sealed class Event
 
         SalesOpenAtUtc = salesOpenAtUtc;
         Status = EventStatus.Published;
+        MarkChanged();
     }
     public void AssignGateStaff(Guid staffUserId, DateTime nowUtc)
     {
