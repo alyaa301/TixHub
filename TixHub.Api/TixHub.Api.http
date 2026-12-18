@@ -586,3 +586,29 @@ GET {{TixHub.Api_HostAddress}}/api/catalog/events?category=Music&from=2027-03-01
 
 ### 63) 'from' after 'to'  (expect 400)
 GET {{TixHub.Api_HostAddress}}/api/catalog/events?from=2027-06-01T00:00:00Z&to=2027-05-01T00:00:00Z
+
+
+### 64) Customer views the published event, no login  (after 34 + 38 → expect 200, VIP currentPrice = 1200)
+GET {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}
+
+### 65) Organizer creates a draft event  (expect 201)
+# @name draftEvent
+POST {{TixHub.Api_HostAddress}}/api/catalog/events
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "venueId": "{{venue.response.body.$.venueId}}",
+  "title": "Secret Draft Show",
+  "description": "Not ready yet",
+  "category": "Music",
+  "city": "Cairo",
+  "startsAt": "2027-04-01T20:00:00+02:00",
+  "endsAt": "2027-04-01T23:00:00+02:00"
+}
+
+### 66) Customer opens the draft  (expect 404)
+GET {{TixHub.Api_HostAddress}}/api/catalog/events/{{draftEvent.response.body.$.eventId}}
+
+### 67) Event that does not exist  (expect 404)
+GET {{TixHub.Api_HostAddress}}/api/catalog/events/00000000-0000-0000-0000-000000000001
