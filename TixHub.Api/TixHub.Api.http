@@ -612,3 +612,10 @@ GET {{TixHub.Api_HostAddress}}/api/catalog/events/{{draftEvent.response.body.$.e
 
 ### 67) Event that does not exist  (expect 404)
 GET {{TixHub.Api_HostAddress}}/api/catalog/events/00000000-0000-0000-0000-000000000001
+
+  
+### 68) Customer views the seat map, no login  (after 34 + 38 → expect 200, every seat available)
+GET {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}/seats
+
+### 69) Seat map of the draft  (after 65 → expect 404)
+GET {{TixHub.Api_HostAddress}}/api/catalog/events/{{draftEvent.response.body.$.eventId}}/seats
