@@ -34,6 +34,7 @@ public static class IdentityModule
 
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
         services.AddSingleton<TokenProvider>();
+        services.AddScoped<IUserDirectory, UserDirectory>();
 
         var jwt = configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()!;
 

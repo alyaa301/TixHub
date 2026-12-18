@@ -18,6 +18,8 @@ internal sealed class Event
     public DateTime CreatedAtUtc { get; private set; }
     private readonly List<TicketCategory> _ticketCategories = [];
     public IReadOnlyList<TicketCategory> TicketCategories => _ticketCategories;
+    private readonly List<GateStaffAssignment> _gateStaff = [];
+    public IReadOnlyList<GateStaffAssignment> GateStaff => _gateStaff;
     private static readonly Dictionary<EventStatus, EventStatus[]> AllowedTransitions = new()
     {
         [EventStatus.Draft] = [EventStatus.Published, EventStatus.Cancelled],
@@ -220,6 +222,21 @@ internal sealed class Event
         SalesOpenAtUtc = salesOpenAtUtc;
         Status = EventStatus.Published;
     }
+    public void AssignGateStaff(Guid staffUserId, DateTime nowUtc)
+    {
+        if (Status is EventStatus.Completed or EventStatus.Cancelled)
+        {
+            throw new DomainException($"Gate staff cannot be assigned to an event that is {Status}.");
+        }
+
+        if (_gateStaff.Any(g => g.StaffUserId == staffUserId))
+        {
+            return;
+        }
+
+        _gateStaff.Add(new GateStaffAssignment(staffUserId, nowUtc));
+    }
+
     public void OpenSales(DateTime nowUtc)
     {
         EnsureCanMoveTo(EventStatus.OnSale);

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using TixHub.Modules.Catalog.Features.AssignGateStaff;
 using TixHub.Modules.Catalog.Features.CreateEvent;
 using TixHub.Modules.Catalog.Features.CreateVenue;
 using TixHub.Modules.Catalog.Features.DefineTicketCategories;
@@ -42,6 +43,7 @@ public static class CatalogModule
         DefineTicketCategories.MapEndpoint(group);
         PublishEvent.MapEndpoint(group);
         UpdateEventDetails.MapEndpoint(group);
+        AssignGateStaff.MapEndpoint(group);
         return app;
     }
 

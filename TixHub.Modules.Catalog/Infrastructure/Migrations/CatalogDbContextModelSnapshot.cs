@@ -81,6 +81,24 @@ namespace TixHub.Modules.Catalog.Infrastructure.Migrations
                     b.ToTable("Events", "catalog");
                 });
 
+            modelBuilder.Entity("TixHub.Modules.Catalog.Domain.GateStaffAssignment", b =>
+                {
+                    b.Property<Guid>("EventId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("StaffUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("AssignedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("EventId", "StaffUserId");
+
+                    b.HasIndex("StaffUserId");
+
+                    b.ToTable("GateStaffAssignments", "catalog");
+                });
+
             modelBuilder.Entity("TixHub.Modules.Catalog.Domain.Seat", b =>
                 {
                     b.Property<Guid>("Id")
@@ -187,6 +205,15 @@ namespace TixHub.Modules.Catalog.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("TixHub.Modules.Catalog.Domain.GateStaffAssignment", b =>
+                {
+                    b.HasOne("TixHub.Modules.Catalog.Domain.Event", null)
+                        .WithMany("GateStaff")
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("TixHub.Modules.Catalog.Domain.Seat", b =>
                 {
                     b.HasOne("TixHub.Modules.Catalog.Domain.Venue", null)
@@ -207,6 +234,8 @@ namespace TixHub.Modules.Catalog.Infrastructure.Migrations
 
             modelBuilder.Entity("TixHub.Modules.Catalog.Domain.Event", b =>
                 {
+                    b.Navigation("GateStaff");
+
                     b.Navigation("TicketCategories");
                 });
 

@@ -54,6 +54,11 @@ internal sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> option
                 .WithMany()
                 .HasForeignKey(e => e.VenueId)
                 .OnDelete(DeleteBehavior.Restrict);
+            @event.HasMany(e => e.GateStaff)
+            .WithOne()
+            .HasForeignKey("EventId")
+             .IsRequired()
+            .OnDelete(DeleteBehavior.Cascade);
 
             @event.HasMany(e => e.TicketCategories)
                 .WithOne()
@@ -61,6 +66,13 @@ internal sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> option
                 .IsRequired()
                 .OnDelete(DeleteBehavior.Cascade);
         });
+        modelBuilder.Entity<GateStaffAssignment>(assignment =>
+        {
+            assignment.ToTable("GateStaffAssignments");
+            assignment.HasKey("EventId", nameof(GateStaffAssignment.StaffUserId));
+            assignment.HasIndex(a => a.StaffUserId);
+        });
+
         modelBuilder.Entity<TicketCategory>(category =>
         {
             category.ToTable("TicketCategories");
