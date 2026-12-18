@@ -106,9 +106,30 @@ internal sealed class Event
                 throw new DomainException($"Ticket category '{name}' is defined more than once.");
             }
 
-            if (input.Price <= 0 || decimal.Round(input.Price, 2) != input.Price)
+            if (!IsValidPrice(input.Price))
             {
                 throw new DomainException($"The price of '{name}' must be greater than zero with at most two decimal places.");
+            }
+
+            var hasEarlyBirdPrice = input.EarlyBirdPrice is not null;
+            var hasEarlyBirdEnd = input.EarlyBirdEndsAtUtc is not null;
+
+            if (hasEarlyBirdPrice != hasEarlyBirdEnd)
+            {
+                throw new DomainException($"The early-bird offer of '{name}' needs both a price and an end date.");
+            }
+
+            if (hasEarlyBirdPrice)
+            {
+                if (!IsValidPrice(input.EarlyBirdPrice!.Value) || input.EarlyBirdPrice >= input.Price)
+                {
+                    throw new DomainException($"The early-bird price of '{name}' must be lower than its price, with at most two decimal places.");
+                }
+
+                if (input.EarlyBirdEndsAtUtc >= StartsAtUtc)
+                {
+                    throw new DomainException($"The early-bird offer of '{name}' must end before the event starts.");
+                }
             }
 
             if (input.Covers.Count == 0)
@@ -143,10 +164,13 @@ internal sealed class Event
                 }
             }
 
-            newCategories.Add(new TicketCategory(name, input.Price, seatIds));
+            newCategories.Add(new TicketCategory(name, input.Price, input.EarlyBirdPrice, input.EarlyBirdEndsAtUtc, seatIds));
         }
 
         _ticketCategories.Clear();
         _ticketCategories.AddRange(newCategories);
     }
+
+    private static bool IsValidPrice(decimal price) =>
+        price > 0 && decimal.Round(price, 2) == price;
 }

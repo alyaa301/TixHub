@@ -112,6 +112,12 @@ namespace TixHub.Modules.Catalog.Infrastructure.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<DateTime?>("EarlyBirdEndsAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("EarlyBirdPrice")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<Guid>("EventId")
                         .HasColumnType("uniqueidentifier");
 

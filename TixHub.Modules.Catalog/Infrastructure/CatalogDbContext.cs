@@ -68,6 +68,7 @@ internal sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> option
             category.Property(c => c.Id).ValueGeneratedNever();
             category.Property(c => c.Name).HasMaxLength(100);
             category.Property(c => c.Price).HasPrecision(10, 2);
+            category.Property(c => c.EarlyBirdPrice).HasPrecision(10, 2);
             category.PrimitiveCollection(c => c.SeatIds);
             category.HasIndex("EventId", nameof(TicketCategory.Name)).IsUnique();
         });

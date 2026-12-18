@@ -87,4 +87,60 @@ public class TicketCategoryTests
 
         Assert.Equal("VIP", Assert.Single(@event.TicketCategories).Name);
     }
+
+    [Fact]
+    public void The_early_bird_price_applies_only_before_its_end_date()
+    {
+        var (venue, @event) = CreateEventWithLayout();
+        var earlyBirdEnds = Now.AddDays(10);
+
+        @event.DefineTicketCategories(venue,
+            [new TicketCategoryInput("VIP", 1500m, [new SeatSelector("A", null)], 1200m, earlyBirdEnds)]);
+
+        var vip = @event.TicketCategories.Single();
+        Assert.Equal(1200m, vip.PriceAt(earlyBirdEnds.AddMinutes(-1)));
+        Assert.Equal(1500m, vip.PriceAt(earlyBirdEnds));
+    }
+
+    [Fact]
+    public void Without_an_early_bird_offer_the_price_never_changes()
+    {
+        var (venue, @event) = CreateEventWithLayout();
+        @event.DefineTicketCategories(venue, [Category("VIP", 1500m, new SeatSelector("A", null))]);
+
+        Assert.Equal(1500m, @event.TicketCategories.Single().PriceAt(Now));
+    }
+
+    [Fact]
+    public void An_early_bird_price_needs_an_end_date()
+    {
+        var (venue, @event) = CreateEventWithLayout();
+
+        var exception = Assert.Throws<DomainException>(() => @event.DefineTicketCategories(venue,
+            [new TicketCategoryInput("VIP", 1500m, [new SeatSelector("A", null)], 1200m, null)]));
+
+        Assert.Contains("both a price and an end date", exception.Message);
+    }
+
+    [Fact]
+    public void The_early_bird_price_must_be_lower_than_the_price()
+    {
+        var (venue, @event) = CreateEventWithLayout();
+
+        var exception = Assert.Throws<DomainException>(() => @event.DefineTicketCategories(venue,
+            [new TicketCategoryInput("VIP", 1500m, [new SeatSelector("A", null)], 1500m, Now.AddDays(10))]));
+
+        Assert.Contains("lower than its price", exception.Message);
+    }
+
+    [Fact]
+    public void The_early_bird_offer_must_end_before_the_event_starts()
+    {
+        var (venue, @event) = CreateEventWithLayout();
+
+        var exception = Assert.Throws<DomainException>(() => @event.DefineTicketCategories(venue,
+            [new TicketCategoryInput("VIP", 1500m, [new SeatSelector("A", null)], 1200m, @event.StartsAtUtc)]));
+
+        Assert.Contains("before the event starts", exception.Message);
+    }
 }

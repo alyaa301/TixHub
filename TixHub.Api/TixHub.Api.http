@@ -323,3 +323,54 @@ Content-Type: application/json
     { "name": "VIP", "price": 1, "covers": [ { "section": "A" } ] }
   ]
 }
+### 34) VIP with early-bird price until 1 Feb  (expect 200, earlyBirdPrice = 1200)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}/ticket-categories
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "categories": [
+    {
+      "name": "VIP",
+      "price": 1500,
+      "earlyBirdPrice": 1200,
+      "earlyBirdEndsAt": "2027-02-01T00:00:00+02:00",
+      "covers": [ { "section": "A" } ]
+    },
+    { "name": "Regular", "price": 500, "covers": [ { "section": "B" } ] }
+  ]
+}
+
+### 35) Early-bird price not lower than the price  (expect 400)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}/ticket-categories
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "categories": [
+    {
+      "name": "VIP",
+      "price": 1500,
+      "earlyBirdPrice": 1500,
+      "earlyBirdEndsAt": "2027-02-01T00:00:00+02:00",
+      "covers": [ { "section": "A" } ]
+    }
+  ]
+}
+
+### 36) Early-bird ending after the event starts  (expect 400)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}/ticket-categories
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "categories": [
+    {
+      "name": "VIP",
+      "price": 1500,
+      "earlyBirdPrice": 1200,
+      "earlyBirdEndsAt": "2027-03-02T00:00:00+02:00",
+      "covers": [ { "section": "A" } ]
+    }
+  ]
+}

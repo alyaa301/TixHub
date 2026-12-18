@@ -13,14 +13,23 @@ internal static class DefineTicketCategories
 {
     public sealed record Request(IReadOnlyList<CategoryRequest> Categories);
 
-    public sealed record CategoryRequest(string Name, decimal Price, IReadOnlyList<CoverRequest> Covers);
-
+    public sealed record CategoryRequest(
+        string Name,
+        decimal Price,
+        IReadOnlyList<CoverRequest> Covers,
+        decimal? EarlyBirdPrice,
+        DateTimeOffset? EarlyBirdEndsAt);
     public sealed record CoverRequest(string Section, string? Row);
 
     public sealed record Response(Guid EventId, IReadOnlyList<CategoryResponse> Categories, int TotalSeats, int UncoveredSeats);
 
-    public sealed record CategoryResponse(Guid TicketCategoryId, string Name, decimal Price, int Seats);
-
+    public sealed record CategoryResponse(
+        Guid TicketCategoryId,
+        string Name,
+        decimal Price,
+        decimal? EarlyBirdPrice,
+        DateTime? EarlyBirdEndsAtUtc,
+        int Seats);
     public static void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPut("/events/{eventId:guid}/ticket-categories", Handle)
@@ -53,11 +62,13 @@ internal static class DefineTicketCategories
             .FirstAsync(v => v.Id == @event.VenueId, cancellationToken);
 
         var categories = request.Categories
-            .Select(c => new TicketCategoryInput(
-                c.Name,
-                c.Price,
-                c.Covers.Select(cover => new SeatSelector(cover.Section, cover.Row)).ToList()))
-            .ToList();
+     .Select(c => new TicketCategoryInput(
+         c.Name,
+         c.Price,
+         c.Covers.Select(cover => new SeatSelector(cover.Section, cover.Row)).ToList(),
+         c.EarlyBirdPrice,
+         c.EarlyBirdEndsAt?.UtcDateTime))
+     .ToList();
 
         @event.DefineTicketCategories(venue, categories);
 
@@ -68,8 +79,7 @@ internal static class DefineTicketCategories
         return Results.Ok(new Response(
             @event.Id,
             @event.TicketCategories
-                .Select(c => new CategoryResponse(c.Id, c.Name, c.Price, c.SeatIds.Count))
-                .ToList(),
+                .Select(c => new CategoryResponse(c.Id, c.Name, c.Price, c.EarlyBirdPrice, c.EarlyBirdEndsAtUtc, c.SeatIds.Count)).ToList(),
             venue.Seats.Count,
             venue.Seats.Count - coveredSeats));
     }
