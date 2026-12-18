@@ -88,4 +88,17 @@ public class VenueTests
         Assert.Equal(6, venue.Seats.Count);
         Assert.All(venue.Seats, seat => Assert.Equal("B", seat.Section));
     }
+
+    [Fact]
+    public void The_layout_cannot_change_while_an_event_at_the_venue_is_published_or_on_sale()
+    {
+        var venue = CreateVenue(capacity: 10);
+        venue.DefineLayout([Section("A", ("1", 4))]);
+
+        var exception = Assert.Throws<DomainException>(
+            () => venue.DefineLayout([Section("B", ("1", 6))], hasPublishedEvents: true));
+
+        Assert.Contains("published or on sale", exception.Message);
+        Assert.All(venue.Seats, seat => Assert.Equal("A", seat.Section));
+    }
 }

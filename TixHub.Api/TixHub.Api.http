@@ -510,3 +510,11 @@ Content-Type: application/json
   "startsAt": "2027-03-08T20:00:00+02:00",
   "endsAt": "2027-03-08T23:00:00+02:00"
 }
+### 50) Change the layout while the venue has a published event  (after 38 → expect 400)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/venues/{{venue.response.body.$.venueId}}/layout
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "sections": [ { "name": "A", "rows": [ { "name": "1", "seats": 5 } ] } ]
+}

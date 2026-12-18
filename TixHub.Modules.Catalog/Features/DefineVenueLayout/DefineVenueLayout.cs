@@ -52,8 +52,12 @@ internal static class DefineVenueLayout
                 (s.Rows ?? []).Select(r => new RowLayout(r.Name, r.Seats)).ToList()))
             .ToList();
 
-        venue.DefineLayout(sections);
-        await db.SaveChangesAsync(cancellationToken);
+        var hasPublishedEvents = await db.Events.AnyAsync(
+            e => e.VenueId == venue.Id &&
+                 (e.Status == EventStatus.Published || e.Status == EventStatus.OnSale || e.Status == EventStatus.SoldOut),
+            cancellationToken);
+
+        venue.DefineLayout(sections, hasPublishedEvents); await db.SaveChangesAsync(cancellationToken);
 
         return Results.Ok(new Response(venue.Id, venue.Seats.Count, venue.Capacity));
     }

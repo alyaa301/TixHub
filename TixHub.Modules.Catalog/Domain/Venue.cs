@@ -42,8 +42,13 @@ internal sealed class Venue
 
         };
     }
-    public void DefineLayout(IReadOnlyList<SectionLayout> sections)
+    public void DefineLayout(IReadOnlyList<SectionLayout> sections, bool hasPublishedEvents = false)
     {
+        if (hasPublishedEvents)
+        {
+            throw new DomainException("The layout cannot change while an event at this venue is published or on sale.");
+        }
+
         if (sections.Count == 0)
         {
             throw new DomainException("The layout must have at least one section.");
