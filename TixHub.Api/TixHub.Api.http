@@ -266,3 +266,255 @@ Content-Type: application/json
   "startsAt": "2027-03-01T20:00:00+02:00",
   "endsAt": "2027-03-01T23:00:00+02:00"
 }
+### 29) Ticket categories covering 15 of 20 seats  (expect 200, uncoveredSeats = 5)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}/ticket-categories
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "categories": [
+    { "name": "VIP", "price": 1500, "covers": [ { "section": "A" } ] },
+    { "name": "Regular", "price": 499.99, "covers": [ { "section": "B", "row": "1" } ] }
+  ]
+}
+
+### 30) Ticket categories covering all seats  (expect 200, uncoveredSeats = 0)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}/ticket-categories
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "categories": [
+    { "name": "VIP", "price": 1500, "covers": [ { "section": "A" } ] },
+    { "name": "Regular", "price": 500, "covers": [ { "section": "B" } ] }
+  ]
+}
+
+### 31) A seat in two categories  (expect 400, names seat A-1-1)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}/ticket-categories
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "categories": [
+    { "name": "VIP", "price": 1500, "covers": [ { "section": "A" } ] },
+    { "name": "Front", "price": 900, "covers": [ { "section": "A", "row": "1" } ] }
+  ]
+}
+
+### 32) Price with three decimals  (expect 400)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}/ticket-categories
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "categories": [
+    { "name": "VIP", "price": 10.555, "covers": [ { "section": "A" } ] }
+  ]
+}
+
+### 33) Other organizer defines categories  (expect 403)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}/ticket-categories
+Authorization: Bearer {{otherOrganizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "categories": [
+    { "name": "VIP", "price": 1, "covers": [ { "section": "A" } ] }
+  ]
+}
+### 34) VIP with early-bird price until 1 Feb  (expect 200, earlyBirdPrice = 1200)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}/ticket-categories
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "categories": [
+    {
+      "name": "VIP",
+      "price": 1500,
+      "earlyBirdPrice": 1200,
+      "earlyBirdEndsAt": "2027-02-01T00:00:00+02:00",
+      "covers": [ { "section": "A" } ]
+    },
+    { "name": "Regular", "price": 500, "covers": [ { "section": "B" } ] }
+  ]
+}
+
+### 35) Early-bird price not lower than the price  (expect 400)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}/ticket-categories
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "categories": [
+    {
+      "name": "VIP",
+      "price": 1500,
+      "earlyBirdPrice": 1500,
+      "earlyBirdEndsAt": "2027-02-01T00:00:00+02:00",
+      "covers": [ { "section": "A" } ]
+    }
+  ]
+}
+
+### 36) Early-bird ending after the event starts  (expect 400)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}/ticket-categories
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "categories": [
+    {
+      "name": "VIP",
+      "price": 1500,
+      "earlyBirdPrice": 1200,
+      "earlyBirdEndsAt": "2027-03-02T00:00:00+02:00",
+      "covers": [ { "section": "A" } ]
+    }
+  ]
+}
+### 37) Publish while seats have no category  (run 29 first → expect 400)
+POST {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}/publish
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "salesOpenAt": "2027-01-10T10:00:00+02:00" }
+
+### 38) Publish  (run 34 first → expect 200, status Published)
+POST {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}/publish
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "salesOpenAt": "2027-01-10T10:00:00+02:00" }
+
+### 39) Publish again  (expect 400: cannot move from Published to Published)
+POST {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}/publish
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "salesOpenAt": "2027-01-10T10:00:00+02:00" }
+
+### 40) After publish, categories that leave seats uncovered  (expect 400)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}/ticket-categories
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "categories": [
+    { "name": "VIP", "price": 1500, "covers": [ { "section": "A" } ] }
+  ]
+}
+
+### 41) Other organizer publishes  (expect 403)
+POST {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}/publish
+Authorization: Bearer {{otherOrganizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "salesOpenAt": "2027-01-10T10:00:00+02:00" }
+
+### 42) Demo event that starts in 5 minutes  (expect 201)
+# @name demoEvent
+POST {{TixHub.Api_HostAddress}}/api/catalog/events
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "venueId": "{{venue.response.body.$.venueId}}",
+  "title": "Sales demo",
+  "category": "Music",
+  "city": "Cairo",
+  "startsAt": "{{$datetime iso8601 5 m}}",
+  "endsAt": "{{$datetime iso8601 2 h}}"
+}
+
+### 43) Demo event categories  (expect 200, uncoveredSeats = 0)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/events/{{demoEvent.response.body.$.eventId}}/ticket-categories
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "categories": [
+    { "name": "VIP", "price": 1500, "covers": [ { "section": "A" } ] },
+    { "name": "Regular", "price": 500, "covers": [ { "section": "B" } ] }
+  ]
+}
+
+### 44) Publish: sales open in 1 minute  (expect 200, then watch the API console)
+POST {{TixHub.Api_HostAddress}}/api/catalog/events/{{demoEvent.response.body.$.eventId}}/publish
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "salesOpenAt": "{{$datetime iso8601 1 m}}" }
+
+### 45) After sales opened: change prices  (expect 400: cannot change while the event is OnSale)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/events/{{demoEvent.response.body.$.eventId}}/ticket-categories
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "categories": [
+    { "name": "VIP", "price": 1, "covers": [ { "section": "A" } ] },
+    { "name": "Regular", "price": 1, "covers": [ { "section": "B" } ] }
+  ]
+}
+### 46) Edit details of the published event  (after 38 → expect 200, city Alexandria)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Amr Diab Live - New Date",
+  "description": "Moved one week later",
+  "category": "Music",
+  "city": "Alexandria",
+  "startsAt": "2027-03-08T20:00:00+02:00",
+  "endsAt": "2027-03-08T23:00:00+02:00"
+}
+
+### 47) Move the event before its sales open  (expect 400: Sales open at ...)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Amr Diab Live",
+  "category": "Music",
+  "city": "Cairo",
+  "startsAt": "2027-01-05T20:00:00+02:00",
+  "endsAt": "2027-01-05T23:00:00+02:00"
+}
+
+### 48) Edit the demo event after its sales opened  (after 44 → expect 400: cannot change once sales are open)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/events/{{demoEvent.response.body.$.eventId}}
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Too late",
+  "category": "Music",
+  "city": "Cairo",
+  "startsAt": "2027-03-10T20:00:00+02:00",
+  "endsAt": "2027-03-10T23:00:00+02:00"
+}
+
+### 49) Other organizer edits the event  (expect 403)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}
+Authorization: Bearer {{otherOrganizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Not mine",
+  "category": "Music",
+  "city": "Cairo",
+  "startsAt": "2027-03-08T20:00:00+02:00",
+  "endsAt": "2027-03-08T23:00:00+02:00"
+}
+### 50) Change the layout while the venue has a published event  (after 38 → expect 400)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/venues/{{venue.response.body.$.venueId}}/layout
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "sections": [ { "name": "A", "rows": [ { "name": "1", "seats": 5 } ] } ]
+}

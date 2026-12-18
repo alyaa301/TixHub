@@ -53,6 +53,9 @@ namespace TixHub.Modules.Catalog.Infrastructure.Migrations
                     b.Property<Guid>("OrganizerId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<DateTime?>("SalesOpenAtUtc")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime>("StartsAtUtc")
                         .HasColumnType("datetime2");
 
@@ -107,6 +110,42 @@ namespace TixHub.Modules.Catalog.Infrastructure.Migrations
                     b.ToTable("Seats", "catalog");
                 });
 
+            modelBuilder.Entity("TixHub.Modules.Catalog.Domain.TicketCategory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("EarlyBirdEndsAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("EarlyBirdPrice")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<Guid>("EventId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.PrimitiveCollection<string>("SeatIds")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EventId", "Name")
+                        .IsUnique();
+
+                    b.ToTable("TicketCategories", "catalog");
+                });
+
             modelBuilder.Entity("TixHub.Modules.Catalog.Domain.Venue", b =>
                 {
                     b.Property<Guid>("Id")
@@ -155,6 +194,20 @@ namespace TixHub.Modules.Catalog.Infrastructure.Migrations
                         .HasForeignKey("VenueId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("TixHub.Modules.Catalog.Domain.TicketCategory", b =>
+                {
+                    b.HasOne("TixHub.Modules.Catalog.Domain.Event", null)
+                        .WithMany("TicketCategories")
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TixHub.Modules.Catalog.Domain.Event", b =>
+                {
+                    b.Navigation("TicketCategories");
                 });
 
             modelBuilder.Entity("TixHub.Modules.Catalog.Domain.Venue", b =>
