@@ -116,7 +116,8 @@ namespace TixHub.Modules.Catalog.Infrastructure.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<decimal?>("EarlyBirdPrice")
-                        .HasColumnType("decimal(18,2)");
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
 
                     b.Property<Guid>("EventId")
                         .HasColumnType("uniqueidentifier");
