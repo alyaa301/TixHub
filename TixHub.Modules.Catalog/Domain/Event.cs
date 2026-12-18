@@ -40,30 +40,7 @@ internal sealed class Event
         DateTime endsAtUtc,
         DateTime nowUtc)
     {
-        if (string.IsNullOrWhiteSpace(title))
-        {
-            throw new DomainException("Event title is required.");
-        }
-
-        if (string.IsNullOrWhiteSpace(category))
-        {
-            throw new DomainException("Event category is required.");
-        }
-
-        if (string.IsNullOrWhiteSpace(city))
-        {
-            throw new DomainException("Event city is required.");
-        }
-
-        if (startsAtUtc <= nowUtc)
-        {
-            throw new DomainException("The event must start in the future.");
-        }
-
-        if (endsAtUtc <= startsAtUtc)
-        {
-            throw new DomainException("The event must end after it starts.");
-        }
+        ValidateDetails(title, category, city, startsAtUtc, endsAtUtc, nowUtc);
 
         return new Event
         {
@@ -82,6 +59,44 @@ internal sealed class Event
 
         };
     }
+    public void UpdateDetails(
+    string title,
+    string? description,
+    string category,
+    string city,
+    DateTime startsAtUtc,
+    DateTime endsAtUtc,
+    DateTime nowUtc)
+    {
+        if (Status is not (EventStatus.Draft or EventStatus.Published))
+        {
+            throw new DomainException($"Event details cannot change once sales are open (the event is {Status}).");
+        }
+
+        ValidateDetails(title, category, city, startsAtUtc, endsAtUtc, nowUtc);
+
+        if (SalesOpenAtUtc >= startsAtUtc)
+        {
+            throw new DomainException($"Sales open at {SalesOpenAtUtc:u}, so the event must start after that.");
+        }
+
+        foreach (var ticketCategory in _ticketCategories)
+        {
+            if (ticketCategory.EarlyBirdEndsAtUtc >= startsAtUtc)
+            {
+                throw new DomainException(
+                    $"The early-bird offer of '{ticketCategory.Name}' ends at {ticketCategory.EarlyBirdEndsAtUtc:u}, so the event must start after that.");
+            }
+        }
+
+        Title = title.Trim();
+        Description = description?.Trim() ?? string.Empty;
+        Category = category.Trim();
+        City = city.Trim();
+        StartsAtUtc = startsAtUtc;
+        EndsAtUtc = endsAtUtc;
+    }
+
     public void DefineTicketCategories(Venue venue, IReadOnlyList<TicketCategoryInput> categories)
     {
         if (venue.Id != VenueId)
@@ -254,6 +269,39 @@ internal sealed class Event
         {
             throw new DomainException(
                 $"{uncoveredSeats.Count} seat(s) have no ticket category, for example {uncoveredSeats[0].Location}. Every seat must belong to exactly one category.");
+        }
+    }
+    private static void ValidateDetails(
+    string title,
+    string category,
+    string city,
+    DateTime startsAtUtc,
+    DateTime endsAtUtc,
+    DateTime nowUtc)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+        {
+            throw new DomainException("Event title is required.");
+        }
+
+        if (string.IsNullOrWhiteSpace(category))
+        {
+            throw new DomainException("Event category is required.");
+        }
+
+        if (string.IsNullOrWhiteSpace(city))
+        {
+            throw new DomainException("Event city is required.");
+        }
+
+        if (startsAtUtc <= nowUtc)
+        {
+            throw new DomainException("The event must start in the future.");
+        }
+
+        if (endsAtUtc <= startsAtUtc)
+        {
+            throw new DomainException("The event must end after it starts.");
         }
     }
 

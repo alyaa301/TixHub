@@ -458,3 +458,55 @@ Content-Type: application/json
     { "name": "Regular", "price": 1, "covers": [ { "section": "B" } ] }
   ]
 }
+### 46) Edit details of the published event  (after 38 → expect 200, city Alexandria)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Amr Diab Live - New Date",
+  "description": "Moved one week later",
+  "category": "Music",
+  "city": "Alexandria",
+  "startsAt": "2027-03-08T20:00:00+02:00",
+  "endsAt": "2027-03-08T23:00:00+02:00"
+}
+
+### 47) Move the event before its sales open  (expect 400: Sales open at ...)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Amr Diab Live",
+  "category": "Music",
+  "city": "Cairo",
+  "startsAt": "2027-01-05T20:00:00+02:00",
+  "endsAt": "2027-01-05T23:00:00+02:00"
+}
+
+### 48) Edit the demo event after its sales opened  (after 44 → expect 400: cannot change once sales are open)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/events/{{demoEvent.response.body.$.eventId}}
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Too late",
+  "category": "Music",
+  "city": "Cairo",
+  "startsAt": "2027-03-10T20:00:00+02:00",
+  "endsAt": "2027-03-10T23:00:00+02:00"
+}
+
+### 49) Other organizer edits the event  (expect 403)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}
+Authorization: Bearer {{otherOrganizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Not mine",
+  "category": "Music",
+  "city": "Cairo",
+  "startsAt": "2027-03-08T20:00:00+02:00",
+  "endsAt": "2027-03-08T23:00:00+02:00"
+}
