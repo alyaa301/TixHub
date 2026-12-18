@@ -569,4 +569,53 @@ POST {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.event
 Authorization: Bearer {{otherOrganizer.response.body.$.accessToken}}
 Content-Type: application/json
 
-{ "email": "gate@test.com" }
+{ "email": "gate@test.com" 
+}
+
+### 59) Customer lists upcoming events, no login  (expect 200)
+GET {{TixHub.Api_HostAddress}}/api/catalog/events
+
+### 60) Ask for 100 per page  (expect 200, pageSize = 50)
+GET {{TixHub.Api_HostAddress}}/api/catalog/events?pageSize=100
+
+### 61) Filter by city (any letter case)  (expect the event moved to Alexandria in 46)
+GET {{TixHub.Api_HostAddress}}/api/catalog/events?city=alexandria
+
+### 62) Filter by category and date range  (expect 200)
+GET {{TixHub.Api_HostAddress}}/api/catalog/events?category=Music&from=2027-03-01T00:00:00Z&to=2027-03-31T23:59:59Z
+
+### 63) 'from' after 'to'  (expect 400)
+GET {{TixHub.Api_HostAddress}}/api/catalog/events?from=2027-06-01T00:00:00Z&to=2027-05-01T00:00:00Z
+
+
+### 64) Customer views the published event, no login  (after 34 + 38 → expect 200, VIP currentPrice = 1200)
+GET {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}
+
+### 65) Organizer creates a draft event  (expect 201)
+# @name draftEvent
+POST {{TixHub.Api_HostAddress}}/api/catalog/events
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "venueId": "{{venue.response.body.$.venueId}}",
+  "title": "Secret Draft Show",
+  "description": "Not ready yet",
+  "category": "Music",
+  "city": "Cairo",
+  "startsAt": "2027-04-01T20:00:00+02:00",
+  "endsAt": "2027-04-01T23:00:00+02:00"
+}
+
+### 66) Customer opens the draft  (expect 404)
+GET {{TixHub.Api_HostAddress}}/api/catalog/events/{{draftEvent.response.body.$.eventId}}
+
+### 67) Event that does not exist  (expect 404)
+GET {{TixHub.Api_HostAddress}}/api/catalog/events/00000000-0000-0000-0000-000000000001
+
+  
+### 68) Customer views the seat map, no login  (after 34 + 38 → expect 200, every seat available)
+GET {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}/seats
+
+### 69) Seat map of the draft  (after 65 → expect 404)
+GET {{TixHub.Api_HostAddress}}/api/catalog/events/{{draftEvent.response.body.$.eventId}}/seats
