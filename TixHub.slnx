@@ -1,5 +1,7 @@
 <Solution>
+  <Project Path="TixHub.Api.IntegrationTests/TixHub.Api.IntegrationTests.csproj" />
   <Project Path="TixHub.Api/TixHub.Api.csproj" />
+  <Project Path="TixHub.ArchitectureTests/TixHub.ArchitectureTests.csproj" />
   <Project Path="TixHub.Modules.Catalog.UnitTests/TixHub.Modules.Catalog.UnitTests.csproj" />
   <Project Path="TixHub.Modules.Catalog/TixHub.Modules.Catalog.csproj" />
   <Project Path="TixHub.Modules.Identity.Contracts/TixHub.Modules.Identity.Contracts.csproj" />

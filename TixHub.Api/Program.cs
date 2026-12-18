@@ -14,6 +14,7 @@ namespace TixHub.Api
             builder.Services.AddHealthChecks();
             builder.Services.AddProblemDetails();
             builder.Services.AddExceptionHandler<DomainExceptionHandler>();
+            builder.Services.AddExceptionHandler<ConcurrencyExceptionHandler>();
             builder.Services.AddIdentityModule(builder.Configuration);
             builder.Services.AddCatalogModule(builder.Configuration);
             var app = builder.Build();
