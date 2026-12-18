@@ -518,3 +518,55 @@ Content-Type: application/json
 {
   "sections": [ { "name": "A", "rows": [ { "name": "1", "seats": 5 } ] } ]
 }
+### 51) Register a gate staff user  (expect 200 or 409)
+POST {{TixHub.Api_HostAddress}}/api/identity/register
+Content-Type: application/json
+
+{ "email": "gate@test.com", "password": "Secret123!" }
+
+### 52) Login as gate
+# @name gateLogin
+POST {{TixHub.Api_HostAddress}}/api/identity/login
+Content-Type: application/json
+
+{ "email": "gate@test.com", "password": "Secret123!" }
+
+### 53) Get gate's id
+# @name gateMe
+GET {{TixHub.Api_HostAddress}}/api/identity/me
+Authorization: Bearer {{gateLogin.response.body.$.accessToken}}
+
+### 54) Assign gate before they have the role  (expect 400; skip if 55 was already run)
+POST {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}/gate-staff
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "email": "gate@test.com" }
+
+### 55) Admin grants GateStaff to gate  (expect 204)
+POST {{TixHub.Api_HostAddress}}/api/identity/users/{{gateMe.response.body.$.userId}}/roles
+Authorization: Bearer {{admin.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "role": "GateStaff" }
+
+### 56) Organizer assigns gate to the event  (expect 200, assignedGateStaff = 1)
+POST {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}/gate-staff
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "email": "gate@test.com" }
+
+### 57) Assign the same person again  (expect 200, still assignedGateStaff = 1)
+POST {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}/gate-staff
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "email": "GATE@test.com" }
+
+### 58) Other organizer assigns gate staff to alyaa's event  (expect 403)
+POST {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventId}}/gate-staff
+Authorization: Bearer {{otherOrganizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "email": "gate@test.com" }
