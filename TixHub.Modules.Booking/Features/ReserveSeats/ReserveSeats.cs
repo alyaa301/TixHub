@@ -68,7 +68,7 @@ internal static class ReserveSeats
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
         // BR-3: one reservation at a time per customer and event, even across API instances.
-
+        await LockCustomerAsync(db, customerId, request.EventId, cancellationToken);
         // NFR-3: a reservation that ended a moment ago frees its seats now, without waiting for the expiry job.
         var endedReservations = await db.Orders
             .Where(o => o.Status == OrderStatus.PendingPayment && o.ExpiresAtUtc <= nowUtc)
