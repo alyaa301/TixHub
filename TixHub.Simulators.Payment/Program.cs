@@ -12,5 +12,5 @@ var app = builder.Build();
 
 app.MapGet("/health", () => "Healthy");
 Charges.MapEndpoints(app);
-
+Refunds.MapEndpoints(app);
 app.Run();
