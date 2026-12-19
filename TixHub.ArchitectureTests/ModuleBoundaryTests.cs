@@ -1,5 +1,6 @@
 ﻿using System.Reflection;
 using TixHub.Modules.Catalog;
+using TixHub.Modules.Catalog.Contracts;
 using TixHub.Modules.Identity;
 using TixHub.Modules.Identity.Contracts;
 
@@ -9,7 +10,6 @@ public class ModuleBoundaryTests
 {
     private static readonly Assembly Catalog = typeof(CatalogModule).Assembly;
     private static readonly Assembly Identity = typeof(IdentityModule).Assembly;
-    private static readonly Assembly IdentityContracts = typeof(IUserDirectory).Assembly;
 
     private static List<string> ReferencesOf(Assembly assembly) =>
         assembly.GetReferencedAssemblies().Select(reference => reference.Name!).ToList();
@@ -30,12 +30,14 @@ public class ModuleBoundaryTests
         Assert.DoesNotContain(Catalog.GetName().Name, references);
     }
 
-    [Fact]
-    public void Contracts_do_not_depend_on_storage_or_module_code()
+    [Theory]
+    [InlineData(typeof(IUserDirectory))]
+    [InlineData(typeof(ISeatCatalog))]
+    public void Contracts_do_not_depend_on_storage_or_module_code(Type contractType)
     {
-        var references = ReferencesOf(IdentityContracts);
+        var references = ReferencesOf(contractType.Assembly);
 
-        Assert.DoesNotContain(Identity.GetName().Name, references);
+        Assert.DoesNotContain(references, name => name.StartsWith("TixHub.Modules."));
         Assert.DoesNotContain(references, name => name.StartsWith("Microsoft.EntityFrameworkCore"));
     }
 

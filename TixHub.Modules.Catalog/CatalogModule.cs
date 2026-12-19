@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using TixHub.Modules.Catalog.Contracts;
 using TixHub.Modules.Catalog.Features.AssignGateStaff;
 using TixHub.Modules.Catalog.Features.CreateEvent;
 using TixHub.Modules.Catalog.Features.CreateVenue;
@@ -32,6 +33,7 @@ public static class CatalogModule
                 sql.MigrationsHistoryTable("__EFMigrationsHistory", CatalogDbContext.Schema)));
         services.AddSingleton(TimeProvider.System);
         services.AddHostedService<EventSalesScheduler>();
+        services.AddScoped<ISeatCatalog, SeatCatalog>();
         return services;
     }
 
@@ -50,6 +52,7 @@ public static class CatalogModule
         ListEvents.MapEndpoint(group);
         GetEventDetails.MapEndpoint(group);
         GetSeatMap.MapEndpoint(group);
+
         return app;
     }
 
