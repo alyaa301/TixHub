@@ -1,4 +1,5 @@
 ﻿using System.Reflection;
+using TixHub.Modules.Booking;
 using TixHub.Modules.Catalog;
 using TixHub.Modules.Catalog.Contracts;
 using TixHub.Modules.Identity;
@@ -10,6 +11,7 @@ public class ModuleBoundaryTests
 {
     private static readonly Assembly Catalog = typeof(CatalogModule).Assembly;
     private static readonly Assembly Identity = typeof(IdentityModule).Assembly;
+    private static readonly Assembly Booking = typeof(BookingModule).Assembly;
 
     private static List<string> ReferencesOf(Assembly assembly) =>
         assembly.GetReferencedAssemblies().Select(reference => reference.Name!).ToList();
@@ -30,6 +32,22 @@ public class ModuleBoundaryTests
         Assert.DoesNotContain(Catalog.GetName().Name, references);
     }
 
+    [Fact]
+    public void Booking_talks_to_other_modules_only_through_their_contracts()
+    {
+        var references = ReferencesOf(Booking);
+
+        Assert.DoesNotContain(Catalog.GetName().Name, references);
+        Assert.DoesNotContain(Identity.GetName().Name, references);
+    }
+
+    [Fact]
+    public void Catalog_and_Identity_do_not_depend_on_Booking()
+    {
+        Assert.DoesNotContain(Booking.GetName().Name, ReferencesOf(Catalog));
+        Assert.DoesNotContain(Booking.GetName().Name, ReferencesOf(Identity));
+    }
+
     [Theory]
     [InlineData(typeof(IUserDirectory))]
     [InlineData(typeof(ISeatCatalog))]
@@ -44,6 +62,7 @@ public class ModuleBoundaryTests
     [Theory]
     [InlineData(typeof(CatalogModule))]
     [InlineData(typeof(IdentityModule))]
+    [InlineData(typeof(BookingModule))]
     public void Only_the_module_entry_point_is_public(Type moduleType)
     {
         var publicTypes = moduleType.Assembly.GetExportedTypes()
