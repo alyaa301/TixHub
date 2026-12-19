@@ -14,6 +14,8 @@ docker compose up -d --build
 
 - API: http://localhost:5090 (health check: http://localhost:5090/health)
 - OpenAPI document: http://localhost:5090/openapi/v1.json
+- Payment gateway simulator: http://localhost:5101
+- Messaging provider simulator: http://localhost:5102
 - SQL Server: `localhost,1434` (user `sa`, development password in `docker-compose.yml`)
 
 The API creates its database tables on startup and seeds a development administrator (`admin@tixhub.local` / `Admin123!`, from `appsettings.Development.json`). These credentials are for local development only.
@@ -23,6 +25,8 @@ Stop everything with `docker compose down`. Add `-v` to also delete the database
 ## Try the API
 
 `TixHub.Api/TixHub.Api.http` holds a numbered collection of requests (Visual Studio or the VS Code REST Client) that walks through every feature, including the expected status code of each request. Run them in order: later requests reuse tokens and IDs from earlier ones.
+
+Each simulator has its own collection: `TixHub.Simulators.Payment/TixHub.Simulators.Payment.http` and `TixHub.Simulators.Messaging/TixHub.Simulators.Messaging.http`. Their answers are random on purpose (delays, declines, errors), as described in ADR-0011.
 
 ## Run the tests
 
@@ -47,6 +51,8 @@ A modular monolith (ADR-0002). Each module owns its own database schema and `DbC
 | `TixHub.Modules.Identity.Contracts` | What other modules may use from Identity |
 | `TixHub.Modules.Catalog` | Venues, events, ticket categories, event discovery (schema `catalog`) |
 | `TixHub.SharedKernel` | Small shared types such as `DomainException` |
+| `TixHub.Simulators.Payment` | Stand-in for the external payment gateway: charges and refunds (ADR-0011) |
+| `TixHub.Simulators.Messaging` | Stand-in for the external email and SMS provider (ADR-0011) |
 
 Inside a module, each endpoint is a vertical slice in `Features/<Name>/<Name>.cs` (ADR-0001, ADR-0004). Business rules live in the domain classes and throw `DomainException`, which the API returns as 400 (ADR-0005).
 
@@ -83,13 +89,14 @@ Inside a module, each endpoint is a vertical slice in `Features/<Name>/<Name>.cs
 | | US-3.2 – US-3.5 | #4 |
 | F4 Event discovery | US-4.1 – US-4.3 | #6 |
 | M1 non-functional requirements | NFR-9, NFR-11, NFR-12 | #7 |
+| External system simulators | Payment gateway, messaging provider | #9 |
 
 ## Milestones
 
 | Milestone | Features | Status |
 |---|---|---|
 | M1 — Catalog | F1, F2, F3, F4 | Done |
-| M2 — Buying tickets | F5, F6, F7 (without PDF) | Next |
+| M2 — Buying tickets | F5, F6, F7 (without PDF) | In progress |
 | M3 — Delivery and reporting | F7 (PDF), F11, F12 | Planned |
 | M4 — Cancellations and scale | F8, F9, F10 | Planned |
 | M5 — Event day (optional) | F13 | Planned |
@@ -108,3 +115,4 @@ Inside a module, each endpoint is a vertical slice in `Features/<Name>/<Name>.cs
 | [0008](docs/adr/0008-module-contracts.md) | Modules talk through Contracts interfaces |
 | [0009](docs/adr/0009-integration-tests-with-testcontainers.md) | Integration tests with Testcontainers |
 | [0010](docs/adr/0010-optimistic-concurrency.md) | Optimistic concurrency with a version token |
+| [0011](docs/adr/0011-external-system-simulators.md) | Simulators for the payment gateway and the messaging provider |
