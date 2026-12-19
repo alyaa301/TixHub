@@ -734,3 +734,33 @@ Content-Type: application/json
   "eventId": "{{saleEvent.response.body.$.eventId}}",
   "seatIds": [ "{{saleSeats.response.body.$.sections[1].rows[0].seats[0].seatId}}" ]
 }
+
+### 80) alyaa views her reservation  (after 74 → expect 200, PendingPayment, secondsLeft below 600)
+GET {{TixHub.Api_HostAddress}}/api/booking/orders/{{reservation.response.body.$.orderId}}
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+
+### 81) other tries to view alyaa's reservation  (expect 404)
+GET {{TixHub.Api_HostAddress}}/api/booking/orders/{{reservation.response.body.$.orderId}}
+Authorization: Bearer {{other.response.body.$.accessToken}}
+
+### 82) alyaa releases her reservation  (expect 204)
+POST {{TixHub.Api_HostAddress}}/api/booking/orders/{{reservation.response.body.$.orderId}}/release
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+
+### 83) View it again  (expect 200, status Expired, secondsLeft 0)
+GET {{TixHub.Api_HostAddress}}/api/booking/orders/{{reservation.response.body.$.orderId}}
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+
+### 84) Release it again  (expect 400: the order is Expired)
+POST {{TixHub.Api_HostAddress}}/api/booking/orders/{{reservation.response.body.$.orderId}}/release
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+
+### 85) other now reserves A-1-1, which is back on sale  (expect 201)
+POST {{TixHub.Api_HostAddress}}/api/booking/orders
+Authorization: Bearer {{other.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "eventId": "{{saleEvent.response.body.$.eventId}}",
+  "seatIds": [ "{{saleSeats.response.body.$.sections[0].rows[0].seats[0].seatId}}" ]
+}
