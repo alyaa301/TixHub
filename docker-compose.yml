@@ -30,5 +30,21 @@ services:
       sqlserver:
         condition: service_healthy
 
+  payment-simulator:
+    build:
+      context: .
+      dockerfile: TixHub.Simulators.Payment/Dockerfile
+    container_name: tixhub-payment-simulator
+    ports:
+      - "5101:8080"
+
+  messaging-simulator:
+    build:
+      context: .
+      dockerfile: TixHub.Simulators.Messaging/Dockerfile
+    container_name: tixhub-messaging-simulator
+    ports:
+      - "5102:8080"
+
 volumes:
   sqlserver-data:

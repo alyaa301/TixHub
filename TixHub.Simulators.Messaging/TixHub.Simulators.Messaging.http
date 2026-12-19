@@ -1,0 +1,33 @@
+@Messaging = http://localhost:5102
+
+### 1) Health  (expect 200 Healthy)
+GET {{Messaging}}/health
+
+### 2) Email with an attachment  (usually 200; about 1 in 10 gives 503 and nothing is sent)
+POST {{Messaging}}/emails
+Content-Type: application/json
+
+{
+  "to": "sara@test.com",
+  "subject": "Your tickets",
+  "body": "Enjoy the show!",
+  "attachment": { "fileName": "tickets.pdf", "contentBase64": "JVBERi0xLjQK" }
+}
+
+### 3) SMS  (usually 200; about 1 in 10 gives 503)
+POST {{Messaging}}/sms
+Content-Type: application/json
+
+{ "to": "+201000000000", "text": "Your order is confirmed." }
+
+### 4) Email without a valid address  (expect 400)
+POST {{Messaging}}/emails
+Content-Type: application/json
+
+{ "to": "sara", "subject": "Hi", "body": "Hello" }
+
+### 5) Messages actually sent to one recipient  (expect 200; only the 200s from 2 are listed)
+GET {{Messaging}}/messages?recipient=sara@test.com
+
+### 6) Every message actually sent  (expect 200)
+GET {{Messaging}}/messages
