@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using TixHub.Modules.Booking.Features.ReserveSeats;
 using TixHub.Modules.Booking.Infrastructure;
 
 namespace TixHub.Modules.Booking;
@@ -26,6 +27,7 @@ public static class BookingModule
     public static IEndpointRouteBuilder MapBookingModule(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/booking");
+        ReserveSeats.MapEndpoint(group);
 
         return app;
     }

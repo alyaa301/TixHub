@@ -619,3 +619,118 @@ GET {{TixHub.Api_HostAddress}}/api/catalog/events/{{event.response.body.$.eventI
 
 ### 69) Seat map of the draft  (after 65 → expect 404)
 GET {{TixHub.Api_HostAddress}}/api/catalog/events/{{draftEvent.response.body.$.eventId}}/seats
+
+
+############################################
+# F5 — Seat reservation
+############################################
+
+### 70) Organizer creates an event to sell  (expect 201)
+# @name saleEvent
+POST {{TixHub.Api_HostAddress}}/api/catalog/events
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "venueId": "{{venue.response.body.$.venueId}}",
+  "title": "Wust El Balad Live",
+  "category": "Music",
+  "city": "Cairo",
+  "startsAt": "2027-06-01T20:00:00+02:00",
+  "endsAt": "2027-06-01T23:00:00+02:00"
+}
+
+### 71) Its ticket categories: VIP 1500 (section A), Regular 500 (section B)  (expect 200)
+PUT {{TixHub.Api_HostAddress}}/api/catalog/events/{{saleEvent.response.body.$.eventId}}/ticket-categories
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "categories": [
+    { "name": "VIP", "price": 1500, "covers": [ { "section": "A" } ] },
+    { "name": "Regular", "price": 500, "covers": [ { "section": "B" } ] }
+  ]
+}
+
+### 72) Publish with sales already open  (expect 200; within 10 s the scheduler moves it to OnSale)
+POST {{TixHub.Api_HostAddress}}/api/catalog/events/{{saleEvent.response.body.$.eventId}}/publish
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "salesOpenAt": "2026-01-01T00:00:00Z" }
+
+### 73) Seat map  (wait 10 s after 72 → expect 200, status OnSale)
+# @name saleSeats
+GET {{TixHub.Api_HostAddress}}/api/catalog/events/{{saleEvent.response.body.$.eventId}}/seats
+
+### 74) alyaa reserves A-1-1 and A-1-2  (expect 201, total 3000, secondsLeft 600)
+# @name reservation
+POST {{TixHub.Api_HostAddress}}/api/booking/orders
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "eventId": "{{saleEvent.response.body.$.eventId}}",
+  "seatIds": [
+    "{{saleSeats.response.body.$.sections[0].rows[0].seats[0].seatId}}",
+    "{{saleSeats.response.body.$.sections[0].rows[0].seats[1].seatId}}"
+  ]
+}
+
+### 75) other tries A-1-1 and A-1-3  (expect 409 naming A-1-1; nothing is reserved)
+POST {{TixHub.Api_HostAddress}}/api/booking/orders
+Authorization: Bearer {{other.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "eventId": "{{saleEvent.response.body.$.eventId}}",
+  "seatIds": [
+    "{{saleSeats.response.body.$.sections[0].rows[0].seats[0].seatId}}",
+    "{{saleSeats.response.body.$.sections[0].rows[0].seats[2].seatId}}"
+  ]
+}
+
+### 76) alyaa asks for 5 more seats while holding 2  (expect 400: at most 6, you can add 4 more)
+POST {{TixHub.Api_HostAddress}}/api/booking/orders
+Authorization: Bearer {{organizer.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "eventId": "{{saleEvent.response.body.$.eventId}}",
+  "seatIds": [
+    "{{saleSeats.response.body.$.sections[0].rows[1].seats[0].seatId}}",
+    "{{saleSeats.response.body.$.sections[0].rows[1].seats[1].seatId}}",
+    "{{saleSeats.response.body.$.sections[0].rows[1].seats[2].seatId}}",
+    "{{saleSeats.response.body.$.sections[0].rows[1].seats[3].seatId}}",
+    "{{saleSeats.response.body.$.sections[0].rows[1].seats[4].seatId}}"
+  ]
+}
+
+### 77) A seat that is not part of the event  (expect 400)
+POST {{TixHub.Api_HostAddress}}/api/booking/orders
+Authorization: Bearer {{other.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "eventId": "{{saleEvent.response.body.$.eventId}}",
+  "seatIds": [ "00000000-0000-0000-0000-000000000001" ]
+}
+
+### 78) An event that is not on sale yet  (after 38 → expect 400: the event is Published)
+POST {{TixHub.Api_HostAddress}}/api/booking/orders
+Authorization: Bearer {{other.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "eventId": "{{event.response.body.$.eventId}}",
+  "seatIds": [ "{{saleSeats.response.body.$.sections[1].rows[0].seats[0].seatId}}" ]
+}
+
+### 79) Reserve without signing in  (expect 401)
+POST {{TixHub.Api_HostAddress}}/api/booking/orders
+Content-Type: application/json
+
+{
+  "eventId": "{{saleEvent.response.body.$.eventId}}",
+  "seatIds": [ "{{saleSeats.response.body.$.sections[1].rows[0].seats[0].seatId}}" ]
+}
