@@ -49,22 +49,12 @@ internal sealed class ReservationExpiryJob(
             return;
         }
 
-        var orderIds = endedReservations.Select(o => o.Id).ToList();
-        var takenSeats = await db.TakenSeats
-            .Where(t => orderIds.Contains(t.OrderId))
-            .ToListAsync(cancellationToken);
-
-        foreach (var order in endedReservations)
-        {
-            order.Expire(nowUtc);
-        }
-
-        db.TakenSeats.RemoveRange(takenSeats);
+        var freedSeats = await ReservationExpiry.ExpireAsync(db, endedReservations, nowUtc, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation(
             "{Orders} reservation(s) expired; {Seats} seat(s) are back on sale.",
             endedReservations.Count,
-            takenSeats.Count);
+            freedSeats);
     }
 }

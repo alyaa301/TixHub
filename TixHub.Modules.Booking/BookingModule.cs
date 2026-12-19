@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using TixHub.Modules.Booking.Contracts;
 using TixHub.Modules.Booking.Features.GetOrder;
 using TixHub.Modules.Booking.Features.ReleaseReservation;
 using TixHub.Modules.Booking.Features.ReserveSeats;
@@ -24,6 +25,7 @@ public static class BookingModule
                 sql.MigrationsHistoryTable("__EFMigrationsHistory", BookingDbContext.Schema)));
         services.TryAddSingleton(TimeProvider.System);
         services.AddHostedService<ReservationExpiryJob>();
+        services.AddScoped<ISeatAvailability, SeatAvailability>();
         return services;
     }
 

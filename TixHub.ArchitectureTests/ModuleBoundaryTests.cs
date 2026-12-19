@@ -1,5 +1,6 @@
 ﻿using System.Reflection;
 using TixHub.Modules.Booking;
+using TixHub.Modules.Booking.Contracts;
 using TixHub.Modules.Catalog;
 using TixHub.Modules.Catalog.Contracts;
 using TixHub.Modules.Identity;
@@ -51,6 +52,7 @@ public class ModuleBoundaryTests
     [Theory]
     [InlineData(typeof(IUserDirectory))]
     [InlineData(typeof(ISeatCatalog))]
+    [InlineData(typeof(ISeatAvailability))]
     public void Contracts_do_not_depend_on_storage_or_module_code(Type contractType)
     {
         var references = ReferencesOf(contractType.Assembly);
