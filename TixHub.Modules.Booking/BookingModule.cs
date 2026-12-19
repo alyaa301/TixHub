@@ -23,6 +23,7 @@ public static class BookingModule
             options.UseSqlServer(connectionString, sql =>
                 sql.MigrationsHistoryTable("__EFMigrationsHistory", BookingDbContext.Schema)));
         services.TryAddSingleton(TimeProvider.System);
+        services.AddHostedService<ReservationExpiryJob>();
         return services;
     }
 
@@ -32,6 +33,7 @@ public static class BookingModule
         ReserveSeats.MapEndpoint(group);
         GetOrder.MapEndpoint(group);
         ReleaseReservation.MapEndpoint(group);
+
 
         return app;
     }
