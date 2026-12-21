@@ -16,9 +16,11 @@ namespace TixHub.Api
             builder.Services.AddProblemDetails();
             builder.Services.AddExceptionHandler<DomainExceptionHandler>();
             builder.Services.AddExceptionHandler<ConcurrencyExceptionHandler>();
+            builder.Services.AddExceptionHandler<BadRequestExceptionHandler>();
             builder.Services.AddIdentityModule(builder.Configuration);
             builder.Services.AddCatalogModule(builder.Configuration);
             builder.Services.AddBookingModule(builder.Configuration);
+
             var app = builder.Build();
             app.UseExceptionHandler();
             if (app.Environment.IsDevelopment())

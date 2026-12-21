@@ -10,6 +10,11 @@ internal sealed class BookingDbContext(DbContextOptions<BookingDbContext> option
 
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<TakenSeat> TakenSeats => Set<TakenSeat>();
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
+    }
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
