@@ -3,6 +3,8 @@
   <ItemGroup>
     <ProjectReference Include="..\TixHub.SharedKernel\TixHub.SharedKernel.csproj" />
     <ProjectReference Include="..\TixHub.Modules.Identity.Contracts\TixHub.Modules.Identity.Contracts.csproj" />
+    <ProjectReference Include="..\TixHub.Modules.Catalog.Contracts\TixHub.Modules.Catalog.Contracts.csproj" />
+    <ProjectReference Include="..\TixHub.Modules.Booking.Contracts\TixHub.Modules.Booking.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>

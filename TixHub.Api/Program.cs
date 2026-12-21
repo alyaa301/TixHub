@@ -1,5 +1,6 @@
 
 using TixHub.Api.Infrastructure;
+using TixHub.Modules.Booking;
 using TixHub.Modules.Catalog;
 using TixHub.Modules.Identity;
 namespace TixHub.Api
@@ -15,8 +16,11 @@ namespace TixHub.Api
             builder.Services.AddProblemDetails();
             builder.Services.AddExceptionHandler<DomainExceptionHandler>();
             builder.Services.AddExceptionHandler<ConcurrencyExceptionHandler>();
+            builder.Services.AddExceptionHandler<BadRequestExceptionHandler>();
             builder.Services.AddIdentityModule(builder.Configuration);
             builder.Services.AddCatalogModule(builder.Configuration);
+            builder.Services.AddBookingModule(builder.Configuration);
+
             var app = builder.Build();
             app.UseExceptionHandler();
             if (app.Environment.IsDevelopment())
@@ -30,8 +34,10 @@ namespace TixHub.Api
             app.MapHealthChecks("/health").AllowAnonymous();
             app.MapIdentityModule();
             app.MapCatalogModule();
+            app.MapBookingModule();
             await app.Services.InitializeIdentityModuleAsync();
             await app.Services.InitializeCatalogModuleAsync();
+            await app.Services.InitializeBookingModuleAsync();
             app.Run();
         }
     }

@@ -1,6 +1,11 @@
-﻿using System.Net.Http.Headers;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using TixHub.Modules.Booking.Infrastructure;
+using TixHub.Modules.Catalog.Domain;
+using TixHub.Modules.Catalog.Infrastructure;
 
 namespace TixHub.Api.IntegrationTests;
 
@@ -69,6 +74,50 @@ internal static class TestData
 
         await PostAsync(organizer, $"/api/catalog/events/{eventId}/publish",
             new { salesOpenAt = DateTimeOffset.UtcNow.AddDays(10) });
+    }
+    public static async Task<(Guid EventId, List<Guid> SeatIds)> CreateEventOnSaleAsync(TixHubApiFactory factory)
+    {
+        var organizer = await CreateOrganizerAsync(factory);
+        var venueId = await CreateVenueWithSeatsAsync(organizer);
+        var eventId = await CreateEventAsync(organizer, venueId, "Cairo");
+
+        var categories = await organizer.PutAsJsonAsync($"/api/catalog/events/{eventId}/ticket-categories",
+            new { categories = new[] { new { name = "Regular", price = 100m, covers = new[] { new { section = "A" } } } } });
+        categories.EnsureSuccessStatusCode();
+        await PostAsync(organizer, $"/api/catalog/events/{eventId}/publish",
+            new { salesOpenAt = DateTimeOffset.UtcNow.AddMinutes(-1) });
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
+            var @event = await db.Events.SingleAsync(e => e.Id == eventId);
+
+            if (@event.Status == EventStatus.Published)
+            {
+                @event.OpenSales(DateTime.UtcNow);
+                try { await db.SaveChangesAsync(); }
+                catch (DbUpdateConcurrencyException) { /* the sales scheduler opened it first */ }
+            }
+        }
+
+        var map = await factory.CreateClient().GetFromJsonAsync<JsonElement>($"/api/catalog/events/{eventId}/seats");
+        var seatIds = map.GetProperty("sections").EnumerateArray()
+            .SelectMany(section => section.GetProperty("rows").EnumerateArray())
+            .SelectMany(row => row.GetProperty("seats").EnumerateArray())
+            .Select(seat => seat.GetProperty("seatId").GetGuid())
+            .ToList();
+
+        return (eventId, seatIds);
+    }
+
+    public static async Task EndReservationNowAsync(TixHubApiFactory factory, Guid orderId)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<BookingDbContext>();
+
+        await db.Orders
+            .Where(o => o.Id == orderId)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(o => o.ExpiresAtUtc, DateTime.UtcNow.AddMinutes(-1)));
     }
 
     private static async Task<HttpClient> LoginAsync(TixHubApiFactory factory, string email, string password)

@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
+using TixHub.Modules.Booking.Contracts;
 using TixHub.Modules.Catalog.Domain;
 using TixHub.Modules.Catalog.Infrastructure;
 
@@ -34,6 +35,7 @@ internal static class GetSeatMap
     private static async Task<IResult> Handle(
         Guid eventId,
         CatalogDbContext db,
+        ISeatAvailability seatAvailability,
         TimeProvider timeProvider,
         CancellationToken cancellationToken)
     {
@@ -64,9 +66,7 @@ internal static class GetSeatMap
             .SelectMany(c => c.SeatIds, (c, seatId) => new { seatId, c.Id })
             .ToDictionary(x => x.seatId, x => x.Id);
 
-        // No bookings exist yet: M2 (Booking) will fill this with held and sold seats.
-        var unavailableSeatIds = new HashSet<Guid>();
-
+        var unavailableSeatIds = await seatAvailability.GetTakenSeatIdsAsync(ev.Id, cancellationToken);
         var sections = seats
             .GroupBy(s => s.Section)
             .Select(section => new SectionItem(

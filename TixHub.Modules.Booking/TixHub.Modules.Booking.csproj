@@ -1,0 +1,29 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TixHub.SharedKernel\TixHub.SharedKernel.csproj" />
+    <ProjectReference Include="..\TixHub.Modules.Identity.Contracts\TixHub.Modules.Identity.Contracts.csproj" />
+    <ProjectReference Include="..\TixHub.Modules.Catalog.Contracts\TixHub.Modules.Catalog.Contracts.csproj" />
+    <ProjectReference Include="..\TixHub.Modules.Booking.Contracts\TixHub.Modules.Booking.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="TixHub.Modules.Booking.UnitTests" />
+    <InternalsVisibleTo Include="TixHub.Api.IntegrationTests" />
+  </ItemGroup>
+
+</Project>
