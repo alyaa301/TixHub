@@ -28,6 +28,12 @@ Stop everything with `docker compose down`. Add `-v` to also delete the database
 
 Each simulator has its own collection: `TixHub.Simulators.Payment/TixHub.Simulators.Payment.http` and `TixHub.Simulators.Messaging/TixHub.Simulators.Messaging.http`. Their answers are random on purpose (delays, declines, errors), as described in ADR-0011.
 
+To see a reservation end (BR-2) without waiting 10 minutes, move its end time into the past; within 5 seconds the expiry job frees its seats:
+
+```bash
+docker exec tixhub-sqlserver /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "TixHub_Dev_Pass123!" -d TixHub -Q "UPDATE booking.Orders SET ExpiresAtUtc = DATEADD(minute, -1, SYSUTCDATETIME()) WHERE Status = 'PendingPayment'"
+```
+
 ## Run the tests
 
 ```bash
@@ -37,7 +43,8 @@ dotnet test
 | Project | What it proves | Needs Docker |
 |---|---|---|
 | `TixHub.Modules.Catalog.UnitTests` | Domain rules of venues and events | No |
-| `TixHub.Api.IntegrationTests` | Acceptance criteria through the real API and SQL Server (Testcontainers), security negative tests, concurrency conflicts | Yes |
+| `TixHub.Modules.Booking.UnitTests` | Domain rules of orders and reservations | No |
+| `TixHub.Api.IntegrationTests` | Acceptance criteria through the real API and SQL Server (Testcontainers), security negative tests, concurrency conflicts, 100 parallel reservations of one seat (NFR-2) | Yes |
 | `TixHub.ArchitectureTests` | Modules stay separated (NFR-12) | No |
 
 ## Architecture
@@ -50,6 +57,9 @@ A modular monolith (ADR-0002). Each module owns its own database schema and `DbC
 | `TixHub.Modules.Identity` | Users, roles, JWT sign-in (schema `identity`) |
 | `TixHub.Modules.Identity.Contracts` | What other modules may use from Identity |
 | `TixHub.Modules.Catalog` | Venues, events, ticket categories, event discovery (schema `catalog`) |
+| `TixHub.Modules.Catalog.Contracts` | What other modules may use from Catalog: seats and prices for sale |
+| `TixHub.Modules.Booking` | Reservations and orders (schema `booking`) |
+| `TixHub.Modules.Booking.Contracts` | What other modules may use from Booking: which seats are taken |
 | `TixHub.SharedKernel` | Small shared types such as `DomainException` |
 | `TixHub.Simulators.Payment` | Stand-in for the external payment gateway: charges and refunds (ADR-0011) |
 | `TixHub.Simulators.Messaging` | Stand-in for the external email and SMS provider (ADR-0011) |
@@ -75,6 +85,9 @@ Inside a module, each endpoint is a vertical slice in `Features/<Name>/<Name>.cs
 | GET | `/api/catalog/events` | Anyone |
 | GET | `/api/catalog/events/{eventId}` | Anyone |
 | GET | `/api/catalog/events/{eventId}/seats` | Anyone |
+| POST | `/api/booking/orders` | Customer (reserves seats for 10 minutes) |
+| GET | `/api/booking/orders/{orderId}` | The order's customer |
+| POST | `/api/booking/orders/{orderId}/release` | The order's customer |
 
 ## Features and pull requests
 
@@ -90,6 +103,7 @@ Inside a module, each endpoint is a vertical slice in `Features/<Name>/<Name>.cs
 | F4 Event discovery | US-4.1 – US-4.3 | #6 |
 | M1 non-functional requirements | NFR-9, NFR-11, NFR-12 | #7 |
 | External system simulators | Payment gateway, messaging provider | #9 |
+| F5 Seat reservation | US-5.1 – US-5.3, NFR-2, NFR-3 | #10 |
 
 ## Milestones
 
@@ -116,3 +130,5 @@ Inside a module, each endpoint is a vertical slice in `Features/<Name>/<Name>.cs
 | [0009](docs/adr/0009-integration-tests-with-testcontainers.md) | Integration tests with Testcontainers |
 | [0010](docs/adr/0010-optimistic-concurrency.md) | Optimistic concurrency with a version token |
 | [0011](docs/adr/0011-external-system-simulators.md) | Simulators for the payment gateway and the messaging provider |
+| [0012](docs/adr/0012-reservation-is-a-pending-order.md) | A reservation is an order waiting for payment |
+| [0013](docs/adr/0013-seat-claims-and-customer-lock.md) | A primary key keeps seats unique; a database lock enforces the per-customer limit |
