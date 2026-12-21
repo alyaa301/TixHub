@@ -16,7 +16,7 @@ services:
       retries: 30
       start_period: 10s
 
-  api:
+    api:
     build:
       context: .
       dockerfile: TixHub.Api/Dockerfile
@@ -24,11 +24,14 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__TixHub: "Server=sqlserver,1433;Database=TixHub;User Id=sa;Password=TixHub_Dev_Pass123!;TrustServerCertificate=True"
+      PaymentGateway__BaseUrl: "http://payment-simulator:8080"
     ports:
       - "5090:8080"
     depends_on:
       sqlserver:
         condition: service_healthy
+      payment-simulator:
+        condition: service_started
 
   payment-simulator:
     build:

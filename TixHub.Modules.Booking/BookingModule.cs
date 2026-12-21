@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 using TixHub.Modules.Booking.Contracts;
 using TixHub.Modules.Booking.Features.GetOrder;
 using TixHub.Modules.Booking.Features.ReleaseReservation;
@@ -26,6 +27,15 @@ public static class BookingModule
         services.TryAddSingleton(TimeProvider.System);
         services.AddHostedService<ReservationExpiryJob>();
         services.AddScoped<ISeatAvailability, SeatAvailability>();
+
+        services.AddOptions<PaymentGatewayOptions>().BindConfiguration(PaymentGatewayOptions.SectionName);
+        services.AddHttpClient<IPaymentGateway, PaymentGatewayClient>((serviceProvider, client) =>
+        {
+            var options = serviceProvider.GetRequiredService<IOptions<PaymentGatewayOptions>>().Value;
+            client.BaseAddress = new Uri(options.BaseUrl);
+            client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
+        });
+
         return services;
     }
 
@@ -35,7 +45,6 @@ public static class BookingModule
         ReserveSeats.MapEndpoint(group);
         GetOrder.MapEndpoint(group);
         ReleaseReservation.MapEndpoint(group);
-
 
         return app;
     }
