@@ -10,11 +10,11 @@ internal sealed class BookingDbContext(DbContextOptions<BookingDbContext> option
 
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<TakenSeat> TakenSeats => Set<TakenSeat>();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
     }
-
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -35,6 +35,18 @@ internal sealed class BookingDbContext(DbContextOptions<BookingDbContext> option
                 .HasForeignKey("OrderId")
                 .IsRequired()
                 .OnDelete(DeleteBehavior.Cascade);
+
+            order.HasMany(o => o.Payments)
+                .WithOne()
+                .HasForeignKey("OrderId")
+                .IsRequired()
+                .OnDelete(DeleteBehavior.Cascade);
+
+            order.HasMany(o => o.Tickets)
+                .WithOne()
+                .HasForeignKey("OrderId")
+                .IsRequired()
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<OrderLine>(line =>
@@ -45,6 +57,28 @@ internal sealed class BookingDbContext(DbContextOptions<BookingDbContext> option
             line.Property(l => l.SeatLabel).HasMaxLength(100);
             line.Property(l => l.TicketCategoryName).HasMaxLength(100);
             line.Property(l => l.Price).HasPrecision(10, 2);
+        });
+
+        modelBuilder.Entity<PaymentAttempt>(payment =>
+        {
+            payment.ToTable("PaymentAttempts");
+            payment.HasKey(p => p.Id);
+            payment.Property(p => p.Id).ValueGeneratedNever();
+            payment.Property(p => p.Amount).HasPrecision(10, 2);
+            payment.Property(p => p.Status).HasConversion<string>().HasMaxLength(20);
+            payment.Property(p => p.Reason).HasMaxLength(300);
+            payment.HasIndex(p => new { p.Status, p.StartedAtUtc });
+        });
+
+        modelBuilder.Entity<Ticket>(ticket =>
+        {
+            ticket.ToTable("Tickets");
+            ticket.HasKey(t => t.Id);
+            ticket.Property(t => t.Id).ValueGeneratedNever();
+            ticket.Property(t => t.Code).HasMaxLength(32);
+            ticket.HasIndex(t => t.Code).IsUnique();
+            ticket.Property(t => t.SeatLabel).HasMaxLength(100);
+            ticket.Property(t => t.TicketCategoryName).HasMaxLength(100);
         });
 
         modelBuilder.Entity<TakenSeat>(taken =>

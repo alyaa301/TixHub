@@ -97,6 +97,48 @@ namespace TixHub.Modules.Booking.Infrastructure.Migrations
                     b.ToTable("OrderLines", "booking");
                 });
 
+            modelBuilder.Entity("TixHub.Modules.Booking.Domain.PaymentAttempt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<Guid?>("ChargeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<Guid?>("RefundId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("StartedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("Status", "StartedAtUtc");
+
+                    b.ToTable("PaymentAttempts", "booking");
+                });
+
             modelBuilder.Entity("TixHub.Modules.Booking.Domain.TakenSeat", b =>
                 {
                     b.Property<Guid>("EventId")
@@ -115,10 +157,61 @@ namespace TixHub.Modules.Booking.Infrastructure.Migrations
                     b.ToTable("TakenSeats", "booking");
                 });
 
+            modelBuilder.Entity("TixHub.Modules.Booking.Domain.Ticket", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<Guid>("EventId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("IssuedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("SeatId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("SeatLabel")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("TicketCategoryName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("Tickets", "booking");
+                });
+
             modelBuilder.Entity("TixHub.Modules.Booking.Domain.OrderLine", b =>
                 {
                     b.HasOne("TixHub.Modules.Booking.Domain.Order", null)
                         .WithMany("Lines")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TixHub.Modules.Booking.Domain.PaymentAttempt", b =>
+                {
+                    b.HasOne("TixHub.Modules.Booking.Domain.Order", null)
+                        .WithMany("Payments")
                         .HasForeignKey("OrderId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -133,9 +226,22 @@ namespace TixHub.Modules.Booking.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("TixHub.Modules.Booking.Domain.Ticket", b =>
+                {
+                    b.HasOne("TixHub.Modules.Booking.Domain.Order", null)
+                        .WithMany("Tickets")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("TixHub.Modules.Booking.Domain.Order", b =>
                 {
                     b.Navigation("Lines");
+
+                    b.Navigation("Payments");
+
+                    b.Navigation("Tickets");
                 });
 #pragma warning restore 612, 618
         }
