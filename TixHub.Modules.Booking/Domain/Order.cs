@@ -17,6 +17,10 @@ internal sealed class Order
     public Guid Version { get; private set; }
     private readonly List<OrderLine> _lines = [];
     public IReadOnlyList<OrderLine> Lines => _lines;
+    private readonly List<PaymentAttempt> _payments = [];
+    public IReadOnlyList<PaymentAttempt> Payments => _payments;
+    private readonly List<Ticket> _tickets = [];
+    public IReadOnlyList<Ticket> Tickets => _tickets;
 
     private static readonly Dictionary<OrderStatus, OrderStatus[]> AllowedTransitions = new()
     {
@@ -76,11 +80,78 @@ internal sealed class Order
     public TimeSpan TimeLeft(DateTime nowUtc) =>
         IsReservationActive(nowUtc) ? ExpiresAtUtc - nowUtc : TimeSpan.Zero;
 
+    public bool HasPaymentInProgress => _payments.Any(p => p.Status == PaymentStatus.Pending);
+
+    public PaymentAttempt StartPayment(DateTime nowUtc)
+    {
+        if (Status == OrderStatus.Confirmed)
+        {
+            throw new DomainException("This order is already paid.");
+        }
+
+        if (!IsReservationActive(nowUtc))
+        {
+            throw new DomainException("The reservation has ended. Reserve the seats again to buy them.");
+        }
+
+        if (HasPaymentInProgress)
+        {
+            throw new DomainException("A payment for this order is already in progress. Wait for its result.");
+        }
+
+        var payment = new PaymentAttempt(Total, nowUtc);
+        _payments.Add(payment);
+        MarkChanged();
+
+        return payment;
+    }
+
+    public void PaymentSucceeded(Guid paymentId, Guid chargeId, DateTime nowUtc)
+    {
+        var payment = Payment(paymentId);
+
+        if (Status == OrderStatus.PendingPayment)
+        {
+            payment.Succeed(chargeId, nowUtc);
+            MoveTo(OrderStatus.Confirmed);
+            _tickets.AddRange(_lines.Select(line => new Ticket(EventId, line, nowUtc)));
+            return;
+        }
+
+        payment.SucceedTooLate(chargeId,
+            "The payment arrived after the reservation ended and the seats were released, so it is refunded in full.",
+            nowUtc);
+        MarkChanged();
+    }
+
+    public void PaymentDeclined(Guid paymentId, string reason, DateTime nowUtc)
+    {
+        Payment(paymentId).Fail(PaymentStatus.Declined, reason, nowUtc);
+        MarkChanged();
+    }
+
+    public void PaymentFailed(Guid paymentId, string reason, DateTime nowUtc)
+    {
+        Payment(paymentId).Fail(PaymentStatus.Failed, reason, nowUtc);
+        MarkChanged();
+    }
+
+    public void PaymentRefunded(Guid paymentId, Guid refundId)
+    {
+        Payment(paymentId).Refunded(refundId);
+        MarkChanged();
+    }
+
     public void Release()
     {
         if (Status != OrderStatus.PendingPayment)
         {
             throw new DomainException($"Only a reservation waiting for payment can be released (the order is {Status}).");
+        }
+
+        if (HasPaymentInProgress)
+        {
+            throw new DomainException("A payment for this order is in progress. Wait for its result before releasing the seats.");
         }
 
         MoveTo(OrderStatus.Expired);
@@ -95,6 +166,10 @@ internal sealed class Order
 
         MoveTo(OrderStatus.Expired);
     }
+
+    private PaymentAttempt Payment(Guid paymentId) =>
+        _payments.SingleOrDefault(p => p.Id == paymentId)
+        ?? throw new DomainException("There is no such payment for this order.");
 
     internal static bool CanMove(OrderStatus from, OrderStatus to) =>
         AllowedTransitions[from].Contains(to);
